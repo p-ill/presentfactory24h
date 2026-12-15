@@ -1,3 +1,9 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fffdf8">
 <title>선물공장24시</title>
 <meta name="claude:search" content="선물공장24시: 산타 요정과 산타가 협력하는 2인 크리스마스 배달 웹게임. 방 코드로 함께 입장해 요정은 컨베이어 위 선물에 맞는 끈을 묶고, 산타는 썰매로 끈 색과 지붕 색이 같은 집에 배달합니다. 90초 배달 개수로 배달 랭킹에 오르고 결과 인증샷을 저장할 수 있는, 스케치북 크레용 그림 풍의 협동 게임.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -152,7 +158,8 @@ button:focus-visible,input:focus-visible{outline:3px dashed var(--blue);outline-
 .herogrid,.main,.pairbox,.resgrid{grid-template-columns:minmax(0,1fr)}
 .stage{position:relative;top:0;max-height:52svh}
 .gwrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"hud" "scene" "side";grid-template-rows:auto;height:auto;padding:8px max(8px,env(safe-area-inset-left,0px))}
-.scenebox{width:100%;height:auto;max-width:none}
+.scenebox{width:min(100%,calc((100svh - 300px)*.8));min-width:min(100%,300px);height:auto;max-width:none;justify-self:center}
+.mute{top:max(10px,env(safe-area-inset-top,0px));bottom:auto}
 .hud{grid-template-columns:auto auto minmax(0,1fr);align-items:center}
 .hud b{font-size:30px}
 .side{overflow:visible}
@@ -160,6 +167,8 @@ button:focus-visible,input:focus-visible{outline:3px dashed var(--blue);outline-
 @media(max-width:520px){.rolepick{grid-template-columns:minmax(0,1fr)}.rcard svg{width:180px}}
 @media(prefers-reduced-motion:reduce){.snow{display:none}}
 </style>
+</head>
+<body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <filter id="hand" filterUnits="userSpaceOnUse" x="-20" y="-30" width="240" height="280">
@@ -614,7 +623,7 @@ function startGame(seed,t0){
   elfRig.set(ec,'elf');rudRig.set(rc,'rudolph');elfRig.place(125,430,.68);
   $('ctlElf').hidden=!myElf();$('ctlRud').hidden=!myRud();$('chatBox').hidden=S.solo;
   $('pairline').textContent=`${S.pair} · 요정 ${ec.name||'?'} & 산타 ${rc.name||'?'}`;
-  $('roleline').textContent=S.solo?'혼자 연습: 숫자키 1~4로 끈, 방향키로 산타':`나는 ${RN[S.role]}!`;
+  $('roleline').textContent=S.solo?(isPC()?'혼자 연습: 숫자키 1~4로 끈, 방향키로 산타':'혼자 연습: 아래 끈 버튼이랑 화살표 버튼으로 둘 다 조종'):`나는 ${RN[S.role]}!`;
   Object.keys(K).forEach(k=>K[k]=0);
   show('game');
 }
@@ -844,3 +853,6 @@ requestAnimationFrame(frame);
 FB.init().catch(()=>{}).finally(()=>loadRank($('rankHome')));
 }
 </script>
+
+</body>
+</html>

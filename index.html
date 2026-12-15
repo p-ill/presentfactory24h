@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fffdf8">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect x=%228%22 y=%2224%22 width=%2248%22 height=%2234%22 rx=%224%22 fill=%22%23ff3b2f%22 stroke=%22%232d2a26%22 stroke-width=%224%22/%3E%3Crect x=%2228%22 y=%2224%22 width=%228%22 height=%2234%22 fill=%22%23ffd400%22/%3E%3Cpath d=%22M32 24C20 10 12 22 32 24C52 22 44 10 32 24Z%22 fill=%22%23ffd400%22 stroke=%22%232d2a26%22 stroke-width=%223%22/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect x=%228%22 y=%2224%22 width=%2248%22 height=%2234%22 rx=%224%22 fill=%22%23ff3b2f%22 stroke=%22%232d2a26%22 stroke-width=%224%22/%3E%3Crect x=%2228%22 y=%2224%22 width=%228%22 height=%2234%22 fill=%22%23ffd400%22/%3E%3Cpath d=%22M32 24C20 10 12 22 32 24C52 22 44 10 32 24Z%22 fill=%22%23ffd400%22 stroke=%22%232d2a26%22 stroke-width=%224%22/%3E%3C/svg%3E">
 <title>선물공장24시</title>
 <meta name="claude:search" content="선물공장24시: 산타 요정과 산타가 협력하는 2인 크리스마스 배달 웹게임. 방 코드로 함께 입장해 요정은 컨베이어 위 선물에 맞는 끈을 묶고, 산타는 썰매로 끈 색과 지붕 색이 같은 집에 배달합니다. 90초 배달 개수로 배달 랭킹에 오르고 결과 인증샷을 저장할 수 있는, 스케치북 크레용 그림 풍의 협동 게임.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -97,7 +97,7 @@ input[type=text]{width:100%;font:16px "Poor Story";padding:10px 16px;background:
 .note{min-height:1.5em;color:var(--green);font-weight:bold;margin:0}
 #game{min-height:100svh}
 .gwrap{display:grid;grid-template-columns:auto minmax(250px,310px);grid-template-areas:"scene hud" "scene side";grid-template-rows:auto 1fr;gap:12px 18px;justify-content:center;height:100svh;padding:12px max(12px,env(safe-area-inset-right,0px)) 12px max(12px,env(safe-area-inset-left,0px))}
-.scenebox{grid-area:scene;position:relative;height:calc(100svh - 24px);aspect-ratio:1000/1250;max-width:calc(100vw - 350px);overflow:hidden;background:#fff}
+.scenebox{grid-area:scene;position:relative;touch-action:none;height:calc(100svh - 24px);aspect-ratio:1000/1250;max-width:calc(100vw - 350px);overflow:hidden;background:#fff}
 .scenebox svg{display:block;width:100%;height:100%;touch-action:none;user-select:none}
 #gsvg .st{font-family:"Poor Story","Poor Story",sans-serif;font-weight:400;fill:var(--ink)}
 .hud{grid-area:hud;display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -115,6 +115,7 @@ input[type=text]{width:100%;font:16px "Poor Story";padding:10px 16px;background:
 .rib:active{transform:translate(2px,2px);box-shadow:none}
 .rib img{width:54px;height:32px;object-fit:contain}
 .rib kbd{font:12px "Poor Story";color:var(--soft)}
+.tiphint{margin:0;font-size:15px;color:var(--soft);line-height:1.5}
 .dpad{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(2,50px);gap:6px;justify-content:center}
 .dpad button{background:#fff;font-size:20px;color:var(--ink);cursor:pointer;touch-action:none}
 .dpad button:active{background:#bfe3f7}
@@ -134,19 +135,25 @@ input[type=text]{width:100%;font:16px "Poor Story";padding:10px 16px;background:
 .demo svg{display:block;width:100%;height:auto}
 .demo .mk{cursor:pointer}
 .howcard{position:sticky;top:0;background:#fff;padding:16px 18px;border:3px dashed var(--ink);border-radius:18px 8px 22px 10px}
-.hownum{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
-.hownum button{width:38px;height:38px;font:400 18px "Poor Story";background:#fff;color:var(--ink);cursor:pointer;border:3px solid var(--ink);border-radius:50% 46% 52% 48%}
+.hownum{display:grid;grid-template-columns:repeat(7,minmax(0,40px));gap:6px;margin-bottom:12px}
+.hownum button{width:100%;height:auto;aspect-ratio:1;padding:0;font:400 18px "Poor Story";background:#fff;color:var(--ink);cursor:pointer;border:3px solid var(--ink);border-radius:50% 46% 52% 48%}
 .hownum button[aria-pressed=true]{background:var(--red);color:#fff}
 .howcard h3{font:400 26px/1.2 "Poor Story";margin:0 0 10px}
 .howcard p,.howcard .key{margin:0 0 8px;font-size:18px}
 .key{background:#fff3b8;padding:10px 14px;margin:10px 0;border:2px solid var(--ink);border-radius:12px 4px 14px 6px}
 .hownav{display:flex;justify-content:space-between;gap:8px;margin-top:14px}
 @media(max-width:700px){.howgrid{grid-template-columns:minmax(0,1fr)}.howcard{position:static}}
-#howto .sheet{background:repeating-linear-gradient(#fffdf7 0 31px,rgba(150,190,220,.28) 31px 33px);background-attachment:local;padding-left:clamp(30px,5vw,64px)}
+#howto .sheet{background:repeating-linear-gradient(#fffdf7 0 31px,rgba(150,190,220,.16) 31px 33px);background-attachment:local;padding-left:clamp(30px,5vw,64px)}
 #howto .sheet::before{content:"";position:absolute;top:0;bottom:0;left:clamp(18px,3.4vw,44px);width:2px;background:#f2a3a3}
 .memo-sub{margin:-2px 0 4px;color:var(--soft);font-size:15px}
-.doodle{position:absolute;pointer-events:none;opacity:.9}
-.howcard{background:transparent;border:0;padding:4px 0}
+.doodles{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:18px;pointer-events:none}
+.doodles img{display:block;height:auto}
+#howTitle,.memo-sub{position:relative;background:#fffdf7;display:inline-block;padding-right:8px}
+#howTitle{max-width:calc(100% - 80px);word-break:keep-all}
+.sheet .x{z-index:3}
+@media(max-width:520px){#howTitle{font-size:24px}}
+.howcard{background:#fffdf7;border:0;padding:8px 4px;border-radius:12px}
+.howcard #howBody{line-height:1.65}
 .howcard .sign{margin-top:14px;text-align:right;color:var(--soft);font-size:15px}
 .shotsheet{width:min(520px,100%)}
 #shotImg{display:block;width:100%;height:auto;margin-top:8px;border:2.5px solid var(--ink);border-radius:14px}
@@ -164,7 +171,7 @@ button:focus-visible,input:focus-visible{outline:3px dashed var(--blue);outline-
 .herogrid,.main,.pairbox,.resgrid{grid-template-columns:minmax(0,1fr)}
 .stage{position:relative;top:0;max-height:52svh}
 .gwrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"hud" "scene" "side";grid-template-rows:auto;height:auto;padding:8px max(8px,env(safe-area-inset-left,0px))}
-.scenebox{width:min(100%,calc((100svh - 300px)*.8));min-width:min(100%,300px);height:auto;max-width:none;justify-self:center}
+.scenebox{width:min(100%,calc((100svh - 250px)*.8));min-width:min(100%,300px);height:auto;max-width:none;justify-self:center}
 .mute{top:max(10px,env(safe-area-inset-top,0px));bottom:auto}
 .hud{grid-template-columns:auto auto minmax(0,1fr);align-items:center}
 .hud b{font-size:30px}
@@ -248,7 +255,7 @@ button:focus-visible,input:focus-visible{outline:3px dashed var(--blue);outline-
 <aside class="side">
 <div><p class="pairline" id="pairline"></p><p class="roleline" id="roleline"></p></div>
 <div class="ctl" id="ctlElf"><p class="hand">끈 고르기 <small style="font:13px 'Poor Story';color:var(--soft)">빨간 화살표 선물에 묶임</small></p><div class="ribs" id="ribs"></div></div>
-<div class="ctl" id="ctlRud"><p class="hand">산타 이동 <small style="font:13px 'Poor Story';color:var(--soft)">방향키·WASD, 또는 마을을 탭</small></p><div class="dpad" id="dpad"><span></span><button data-dir="u" aria-label="위">▲</button><span></span><button data-dir="l" aria-label="왼쪽">◀</button><button data-dir="d" aria-label="아래">▼</button><button data-dir="r" aria-label="오른쪽">▶</button></div></div>
+<div class="ctl" id="ctlRud"><p class="hand">산타 이동</p><p class="tiphint" id="rudHint">마을을 톡! 치면 그쪽으로 달려감. 꾹 누른 채 끌면 졸졸 따라옴.</p></div>
 <div class="ctl" id="chatBox"><p class="hand">말 걸기</p><div class="quick" id="quick"></div><form class="chatf" id="chatf"><input type="text" id="chatIn" maxlength="20" placeholder="20자까지"><button class="btn small">보내기</button></form></div>
 </aside>
 </div>
@@ -662,7 +669,8 @@ function startGame(seed,t0){
   elfRig.set(ec,'elf');rudRig.set(rc,'rudolph');elfRig.place(125,430,.68);
   $('ctlElf').hidden=!myElf();$('ctlRud').hidden=!myRud();$('chatBox').hidden=S.solo;
   $('pairline').textContent=`${S.pair} · 요정 ${ec.name||'?'} & 산타 ${rc.name||'?'}`;
-  $('roleline').textContent=S.solo?(isPC()?'혼자 연습: 숫자키 1~4로 끈, 방향키로 산타':'혼자 연습: 아래 끈 버튼이랑 화살표 버튼으로 둘 다 조종'):`나는 ${RN[S.role]}!`;
+  $('roleline').textContent=S.solo?(isPC()?'혼자 연습: 숫자키 1~4로 끈, 마을 클릭이나 방향키로 산타':'혼자 연습: 끈 버튼 누르고, 마을 톡 쳐서 산타 이동'):`나는 ${RN[S.role]}!`;
+  $('rudHint').textContent=isPC()?'마을을 클릭하면 그쪽으로 달려감. 방향키·WASD도 됨.':'마을을 톡! 치면 그쪽으로 달려감. 꾹 누른 채 끌면 졸졸 따라옴.';
   Object.keys(K).forEach(k=>K[k]=0);
   show('game');
 }
@@ -687,14 +695,19 @@ function beltStep(dt){
   G.dash=(G.dash-dt*140)%36;$('bDash').setAttribute('stroke-dashoffset',G.dash.toFixed(1));
 }
 const K={l:0,r:0,u:0,d:0};
+const BX0=160,BX1=860,BY0=520,BY1=1228,clampN=(v,a,b)=>Math.max(a,Math.min(b,v));
 function rudStep(dt,running){
   const r=G.rud;
   if(myRud()){
     if(!running){r.moving=false;return}
     let vx=K.r-K.l,vy=K.d-K.u;
-    if(!vx&&!vy&&G.tgt){const dx=G.tgt.x-r.x,dy=G.tgt.y-r.y,d=Math.hypot(dx,dy);if(d>8){vx=dx/d;vy=dy/d}else G.tgt=null}
+    if(!vx&&!vy&&G.tgt){const dx=G.tgt.x-r.x,dy=G.tgt.y-r.y,d=Math.hypot(dx,dy);if(d>6){vx=dx/d;vy=dy/d}else G.tgt=null}
+    if((r.x<=BX0&&vx<0)||(r.x>=BX1&&vx>0))vx=0;
+    if((r.y<=BY0&&vy<0)||(r.y>=BY1&&vy>0))vy=0;
     const m=Math.hypot(vx,vy);
-    if(m){r.x=Math.max(160,Math.min(860,r.x+vx/m*SPD*dt));r.y=Math.max(520,Math.min(1228,r.y+vy/m*SPD*dt));if(Math.abs(vx)>.2)r.face=vx<0}
+    if(m){const st=Math.min(SPD*dt,G.tgt&&!K.l&&!K.r&&!K.u&&!K.d?Math.hypot(G.tgt.x-r.x,G.tgt.y-r.y):1e9);
+      r.x=clampN(r.x+vx/m*st,BX0,BX1);r.y=clampN(r.y+vy/m*st,BY0,BY1);if(Math.abs(vx)>.2)r.face=vx<0}
+    else if(G.tgt)G.tgt=null;
     r.moving=!!m;
     if(!r.carry&&G.pile.length&&Math.hypot(r.x-880,r.y-660)<120)send({t:'pick',i:G.pile[G.pile.length-1].i});
     if(r.carry)for(let k=0;k<4;k++)if(Math.hypot(r.x-(HX[k]+36),r.y-1200)<90){const c=r.carry,okR=c.r===G.map[c.p],ok=okR&&G.houses[k]===c.r;send({t:'drop',i:c.i,k,ok,why:ok?'':(!okR?'끈이 틀렸어!':'이 집이 아니야!')});break}
@@ -707,6 +720,7 @@ function drawDyn(){
   const w=G.belt.find(b=>b.st==='wait');
   if(w&&myElf()&&!G.over){const yy=268+Math.sin(G.clock*7)*5;s+=`<path d="M${w.x-13} ${yy} L${w.x+13} ${yy} L${w.x} ${yy+17} Z" fill="#c8423b" stroke="${D}" stroke-width="3" stroke-linejoin="round"/>`}
   for(const it of G.pile)s+=gift(it.p,it.r,880,it.y);
+  if(G.tgt&&myRud()&&!G.over)s+=`<g opacity=".75"><circle cx="${f1(G.tgt.x)}" cy="${f1(G.tgt.y)}" r="20" fill="none" stroke="${RIB[0].c}" stroke-width="5" stroke-dasharray="8 7"/><circle cx="${f1(G.tgt.x)}" cy="${f1(G.tgt.y)}" r="5" fill="${RIB[0].c}"/></g>`;
   $('gDyn').innerHTML=s;
   let t='';const r=G.rud;
   if(r.carry)t+=gift(r.carry.p,r.carry.r,r.x+(rudRig.flip?-1:1)*92,r.y-108+rudRig.bobY,64,48);
@@ -752,11 +766,12 @@ addEventListener('keydown',e=>{if(S.screen!=='game'||e.target.tagName==='INPUT')
   if(myElf()&&/^[1-4]$/.test(e.key)){elfTie(+e.key-1);e.preventDefault();return}
   if(myRud()&&KM[e.key]){K[KM[e.key]]=1;if(G)G.tgt=null;e.preventDefault()}});
 addEventListener('keyup',e=>{if(KM[e.key])K[KM[e.key]]=0});
-$('dpad').querySelectorAll('button').forEach(b=>{const k=b.dataset.dir,on=v=>e=>{e.preventDefault();K[k]=v;if(G)G.tgt=null};b.addEventListener('pointerdown',on(1));['pointerup','pointerleave','pointercancel'].forEach(n=>b.addEventListener(n,on(0)))});
 let pDown=false;
-const toTarget=e=>{if(!G||!myRud())return;const svg=$('gsvg'),pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());if(p.y>450)G.tgt={x:p.x,y:Math.max(520,p.y)}};
-$('gsvg').addEventListener('pointerdown',e=>{pDown=true;toTarget(e)});
-$('gsvg').addEventListener('pointermove',e=>{if(pDown)toTarget(e)});
+const toTarget=e=>{if(!G||!myRud())return;const svg=$('gsvg'),pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());if(p.y>430)G.tgt={x:clampN(p.x,BX0,BX1),y:clampN(p.y,BY0,BY1),t:0}};
+const inBoard=e=>{const b=$('gsvg').getBoundingClientRect();return e.clientX>=b.left-6&&e.clientX<=b.right+6&&e.clientY>=b.top-6&&e.clientY<=b.bottom+6};
+$('game').addEventListener('pointerdown',e=>{if(!G||!myRud()||!inBoard(e)||e.target.closest('button,input,form'))return;e.preventDefault();pDown=true;try{$('game').setPointerCapture(e.pointerId)}catch(err){}toTarget(e)});
+$('game').addEventListener('pointermove',e=>{if(pDown)toTarget(e)});
+$('game').addEventListener('pointercancel',()=>{pDown=false});
 addEventListener('pointerup',()=>pDown=false);
 const chatRole=()=>S.role||'elf';
 $('quick').innerHTML=['빨리빨리!','끈 틀렸잖아!','어느 집이야?','잘했어!'].map(q=>`<button type="button">${q}</button>`).join('');
@@ -769,15 +784,14 @@ const HOW=[
 {x:478,y:250,ring:[420,318,54,44],t:'빨간 화살표 선물',b:'<p>내가(요정) 지금 묶어야 하는 선물.</p><p>포장지 무늬 보고 → ①번 짝꿍표에서 끈 색 찾기.</p>'},
 {pc:[1050,200,[1225,280,185,90]],mo:[560,1290,[765,1345,235,58]],t:'끈 버튼',b:{pc:'<p>끈 고르는 버튼. 키보드 숫자 <b>1~4</b>로 누르는 게 훨씬 빠름.</p><p>빨리 묶을수록 다음 선물이 바로 옴. 손 빠른 게 장땡.</p>',mo:'<p>끈 고르는 버튼. 손가락으로 톡.</p><p>빨리 묶을수록 다음 선물이 바로 옴. 손 빠른 게 장땡.</p>'}},
 {x:960,y:470,ring:[880,560,70,110],t:'선물 더미',b:'<p>내가 묶은 선물 쌓이는 곳. <b>5개 꽉 차면</b> 나는 손 놓고 기다려야 함. (산타한테 빨리 오라고 재촉할 것)</p><p>산타가 썰매 끌고 가까이 오면 맨 위 선물이 <b>하나씩</b> 알아서 실림.</p>'},
-{x:800,y:770,ring:[700,880,120,90],t:'썰매에 실린 선물',b:{pc:'<p>산타는 이 선물의 <b>끈 색만</b> 보면 됨. 포장지는 신경 안 써도 됨.</p><p>이동: <b>방향키</b>나 <b>WASD</b>. 마을 아무 데나 클릭해도 그쪽으로 달려감.</p>',mo:'<p>산타는 이 선물의 <b>끈 색만</b> 보면 됨. 포장지는 신경 안 써도 됨.</p><p>이동: <b>화살표 버튼</b>, 아니면 마을 아무 데나 톡 치면 그쪽으로 달려감.</p>'}},
+{x:800,y:770,ring:[700,880,120,90],t:'썰매에 실린 선물',b:{pc:'<p>산타는 이 선물의 <b>끈 색만</b> 보면 됨. 포장지는 신경 안 써도 됨.</p><p>이동: 마을 아무 데나 <b>클릭</b>하면 그쪽으로 달려감. <b>방향키</b>나 <b>WASD</b>도 됨.</p>',mo:'<p>산타는 이 선물의 <b>끈 색만</b> 보면 됨. 포장지는 신경 안 써도 됨.</p><p>이동: 마을 아무 데나 <b>톡</b> 치면 그쪽으로 달려감. 손가락을 <b>꾹 누른 채 끌면</b> 졸졸 따라옴.</p>'}},
 {x:300,y:960,ring:[375,1110,120,140],t:'끈 색 = 지붕 색',b:'<div class="key"><b>산타는 어디로?</b><br>끈 색이랑 <b>지붕 색이 같은 집</b> 문 앞까지 가면 배달 끝.</div><p>지붕 색 다르면 실패. 내가 끈 잘못 묶었으면 어느 집 가도 실패 (미안). 집 순서도 판마다 섞임.</p>'},
 {pc:[1050,20,[1225,70,185,60]],mo:[40,1290,[260,1345,240,58]],t:'남은 시간이랑 배달 수',b:'<p>한 판에 <b>90초</b>. 배달 실패할 때마다 <b>3초</b>씩 깎임.</p><p>배달 개수 = <b>배달 랭킹</b> 점수. 동점이면 먼저 세운 기록이 위.</p>'}];
 const isPC=()=>!matchMedia('(pointer:coarse)').matches&&innerWidth>820;
 const hv=h=>{const m=isPC()?'pc':'mo';const pos=h[m]?{x:h[m][0],y:h[m][1],ring:h[m][2]}:h;return {x:pos.x,y:pos.y,ring:pos.ring,t:h.t,b:typeof h.b==='string'?h.b:h.b[m]}};
 let howI=0;const DEMO={};
-function addDoodles(){const sh=document.querySelector('#howto .sheet');if(sh.querySelector('.doodle'))return;
-  const d=[[IMG.rudolph,'right:14px;bottom:10px;width:150px;transform:rotate(-6deg)'],[IMG.elf,'left:6px;bottom:14px;width:44px;transform:rotate(8deg)'],[BOWS[0],'right:120px;top:20px;width:56px;transform:rotate(14deg)'],[GIMG[1][4],'left:46%;top:16px;width:52px;transform:rotate(-10deg)']];
-  sh.insertAdjacentHTML('beforeend',d.map(([u,st])=>`<img class="doodle" src="${u}" alt="" style="${st}">`).join(''))}
+function addDoodles(){const sh=document.querySelector('#howto .sheet');if(sh.querySelector('.doodles'))return;
+  sh.insertAdjacentHTML('beforeend',`<div class="doodles" aria-hidden="true"><img src="${IMG.elf}" alt="" style="width:40px;transform:rotate(8deg)"><img src="${GIMG[1][4]}" alt="" style="width:46px;transform:rotate(-10deg)"><img src="${BOWS[0]}" alt="" style="width:50px;transform:rotate(12deg)"><img src="${IMG.rudolph}" alt="" style="width:min(150px,38%);transform:rotate(-5deg)"></div>`)}
 const spr=(r,x,y,sc,flip)=>`<g transform="translate(${x-100*sc},${y-214*sc}) scale(${sc})"><g transform="${flip?'matrix(-1 0 0 1 200 0)':''}"><image href="${IMG[r]}" x="${BOX[r][0]}" y="${BOX[r][1]}" width="${BOX[r][2]}" height="${BOX[r][3]}"/></g></g>`;
 function demoBase(){
   const houses=[0,2,1,3],map=[2,0,3,1];
@@ -791,8 +805,7 @@ function demoBase(){
     s+=`<g font-family="Poor Story" fill="${CK}"><rect x="1040" y="20" width="170" height="100" rx="16" fill="#fff" stroke="${CK}" stroke-width="4"/><text x="1058" y="50" font-size="24">남은 시간</text><text x="1058" y="104" font-size="54">1:12</text><rect x="1230" y="20" width="170" height="100" rx="16" fill="#fff" stroke="${CK}" stroke-width="4"/><text x="1248" y="50" font-size="24">배달</text><text x="1248" y="104" font-size="54">7</text>
     <rect x="1040" y="190" width="360" height="180" rx="18" fill="#fff" stroke="${CK}" stroke-width="4"/><text x="1060" y="226" font-size="26">끈 고르기</text>
     <rect x="1040" y="400" width="360" height="200" rx="18" fill="#fff" stroke="${CK}" stroke-width="4"/><text x="1060" y="436" font-size="26">산타 이동</text>
-    ${[['▲',1190,460],['◀',1120,530],['▼',1190,530],['▶',1260,530]].map(([k,x,y])=>`<rect x="${x}" y="${y}" width="60" height="56" rx="10" fill="#fff" stroke="${CK}" stroke-width="3.5"/><text x="${x+30}" y="${y+38}" text-anchor="middle" font-size="26">${k}</text>`).join('')}
-    <text x="1220" y="380" text-anchor="middle" font-size="0"></text><text x="1220" y="590" text-anchor="middle" font-size="20" fill="#6e675f">또는 W A S D</text></g>`;
+    <text x="1060" y="490" font-size="24">마을 클릭 → 그쪽으로 달려감</text><text x="1060" y="540" font-size="24">방향키 · W A S D 도 됨</text></g>`;
     s+=RIB.map((r,i)=>`<g transform="translate(${1052+i*86},240)"><rect width="78" height="114" rx="14" fill="#fff" stroke="${CK}" stroke-width="3.5"/><image href="${BOWS[i]}" x="8" y="10" width="62" height="38"/><text x="39" y="76" text-anchor="middle" font-family="Poor Story" font-size="24" fill="${CK}">${r.n}</text><rect x="25" y="84" width="28" height="24" rx="5" fill="#fff3b8" stroke="${CK}" stroke-width="2.5"/><text x="39" y="103" text-anchor="middle" font-family="Poor Story" font-size="20" fill="${CK}">${i+1}</text></g>`).join('');
     return s}
   s+=`<rect x="0" y="1250" width="1000" height="170" fill="#fffdf7"/><line x1="0" y1="1252" x2="1000" y2="1252" stroke="${CK}" stroke-width="5"/>`;

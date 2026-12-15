@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fffdf8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect x=%228%22 y=%2224%22 width=%2248%22 height=%2234%22 rx=%224%22 fill=%22%23ff3b2f%22 stroke=%22%232d2a26%22 stroke-width=%224%22/%3E%3Crect x=%2228%22 y=%2224%22 width=%228%22 height=%2234%22 fill=%22%23ffd400%22/%3E%3Cpath d=%22M32 24C20 10 12 22 32 24C52 22 44 10 32 24Z%22 fill=%22%23ffd400%22 stroke=%22%232d2a26%22 stroke-width=%223%22/%3E%3C/svg%3E">
 <title>선물공장24시</title>
 <meta name="claude:search" content="선물공장24시: 산타 요정과 산타가 협력하는 2인 크리스마스 배달 웹게임. 방 코드로 함께 입장해 요정은 컨베이어 위 선물에 맞는 끈을 묶고, 산타는 썰매로 끈 색과 지붕 색이 같은 집에 배달합니다. 90초 배달 개수로 배달 랭킹에 오르고 결과 인증샷을 저장할 수 있는, 스케치북 크레용 그림 풍의 협동 게임.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -153,6 +154,11 @@ a.btn{text-decoration:none;display:inline-block;text-align:center}
 .mute{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:15;font:16px "Poor Story";background:#fff;color:var(--ink);border:2.5px solid var(--ink);border-radius:999px;padding:6px 14px;box-shadow:0 3px 0 var(--ink);cursor:pointer}
 .mute[aria-pressed=true]{background:#e7e1d4;color:var(--soft)}
 h1,h2,.htag,.hint,.lede,.brand,.status,.pairline,.roleline,.code,.note,.lab,.sign{text-shadow:0 0 2px #fffdf8,0 0 6px #fffdf8,0 0 12px #fffdf8,0 0 18px #fffdf8}
+.btn.memo{background:#fff3b8}
+.netline{margin:-6px 0 14px;font-size:15px;color:var(--soft)}
+.netline.good{color:var(--green)}
+.netline.warn{color:#9a6a00}
+.netline.bad{color:#fff;background:var(--red);padding:8px 12px;border-radius:12px;overflow-wrap:anywhere}
 button:focus-visible,input:focus-visible{outline:3px dashed var(--blue);outline-offset:3px}
 @media(max-width:820px){
 .herogrid,.main,.pairbox,.resgrid{grid-template-columns:minmax(0,1fr)}
@@ -195,7 +201,7 @@ button:focus-visible,input:focus-visible{outline:3px dashed var(--blue);outline-
 <button class="btn rand" id="rnd">랜덤 매칭</button>
 <div class="join"><input type="text" id="joincode" maxlength="4" placeholder="방 코드" autocomplete="off" aria-label="방 코드 4자리"><button class="btn" id="jn">입장</button></div>
 <div class="two"><button class="btn ghost" id="solo">혼자 연습하기</button><button class="btn" id="howBtn">게임 방법</button></div>
-<p class="hint" id="homeMsg">아직 미리보기라 같은 브라우저 다른 탭끼리만 연결됨.</p>
+<p class="hint" id="homeMsg"></p>
 </div>
 </div>
 <div class="scene"><svg id="homePair" viewBox="0 0 600 290" role="img" aria-label="산타 요정과 산타가 선물 썰매 옆에서 손을 흔드는 그림"></svg></div>
@@ -206,7 +212,8 @@ button:focus-visible,input:focus-visible{outline:3px dashed var(--blue);outline-
 <!-- LOBBY -->
 <div id="lobby" class="screen">
 <div class="band"><div class="wrap">
-<div class="topbar"><button class="btn small" id="lbBack">나가기</button><div class="code" id="codeBox">방 코드 <b id="lbCode"></b><button class="btn small" id="cpy">복사</button></div><span class="status" id="lbStatus" aria-live="polite"></span></div>
+<div class="topbar"><button class="btn small" id="lbBack">나가기</button><div class="code" id="codeBox">방 코드 <b id="lbCode"></b><button class="btn small" id="cpy">복사</button></div><span class="status" id="lbStatus" aria-live="polite"></span><button class="btn small memo" id="howBtn2">요정 메모 (게임 방법)</button></div>
+<p class="netline" id="netStatus" aria-live="polite"></p>
 <div id="rolePickWrap"><h2>누구 할래?</h2><p class="lede">먼저 고른 사람이 임자.</p><div class="rolepick" id="rolePick"></div></div>
 <div id="custom" class="main">
 <section class="stage" aria-label="캐릭터 미리보기"><div class="snow"></div><div class="hill"></div><svg class="big" id="bigSvg" viewBox="-60 -20 320 240" role="img" aria-label="내 캐릭터"><g id="bigRig"></g></svg><div class="tag" id="tag"></div></section>
@@ -280,7 +287,7 @@ button:focus-visible,input:focus-visible{outline:3px dashed var(--blue);outline-
 const FIREBASE_CONFIG={
   apiKey:"AIzaSyA_ArbRJZB3h1sFYxGPc-jS-2FYM2aBlhM",
   authDomain:"presentfactory24h.firebaseapp.com",
-  databaseURL:"https://presentfactory24h-default-rtdb.firebaseio.com", // Realtime Database 화면 맨 위 주소와 다르면 그걸로 바꿀 것
+  databaseURL:"https://presentfactory24h-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId:"presentfactory24h",
   storageBucket:"presentfactory24h.firebasestorage.app",
   messagingSenderId:"734395838252",
@@ -447,20 +454,51 @@ function gift(p,r,x,y,w=76,h=58){const iw=w*1.19,ih=h*1.38;return `<image href="
 /* ---------- state + network ---------- */
 const S={screen:'home',code:'',uid:Math.random().toString(36).slice(2,9),n:0,host:false,solo:false,role:null,editRole:'elf',players:{},pair:'붕어빵 배달단',chars:{elf:{...DEF.elf},rudolph:{...DEF.rudolph}},ready:false};
 let G=null;
-const FB={db:null,async init(){if(!FIREBASE_CONFIG||this.db)return;const ld=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)});await ld('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');await ld('https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js');firebase.initializeApp(FIREBASE_CONFIG);this.db=firebase.database()}};
+/* ---------- Firebase connection, with a visible status ---------- */
+const NET_MSG={
+  load:'Firebase 스크립트를 못 불러옴. 인터넷 연결이나 광고 차단 확장을 확인해 줘.',
+  url:'DB 주소가 틀림. 아래 주소로 FIREBASE_CONFIG의 databaseURL을 바꿔 줘: ',
+  deny:'Firebase 규칙에서 막힘. 콘솔 → Realtime Database → 규칙 탭에 database.rules.json 내용을 붙여넣고 「게시」 눌러 줘.',
+  slow:'DB 서버에 연결이 안 됨. 콘솔에서 Realtime Database를 만들었는지, databaseURL이 데이터 탭 맨 위 주소와 똑같은지 확인해 줘.'};
+const FB={db:null,ok:false,off:0,err:'',fix:'',busy:null,
+  init(){if(!FIREBASE_CONFIG)return Promise.resolve();if(this.busy)return this.busy;
+    this.busy=(async()=>{const ld=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)});
+      try{await ld('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');await ld('https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js')}catch(e){this.fail('load');return}
+      try{firebase.database.enableLogging(m=>{const t=String(m);const u=t.match(/different region[^]*?(https:\/\/[^\s"']+)/i)||t.match(/database URL to (https:\/\/[^\s"']+)/i);if(u){this.fix=u[1].replace(/[.,]+$/,'');this.fail('url')}})}catch(e){}
+      try{firebase.initializeApp(FIREBASE_CONFIG);this.db=firebase.database()}catch(e){this.fail('url');return}
+      this.db.ref('.info/serverTimeOffset').on('value',v=>{this.off=v.val()||0});
+      const t=setTimeout(()=>{if(!this.ok&&!this.err)this.fail('slow')},9000);
+      this.db.ref('.info/connected').on('value',v=>{this.ok=!!v.val();if(this.ok){clearTimeout(t);if(this.err==='slow')this.err=''}netUI()});
+    })();return this.busy},
+  fail(k){if(this.err==='url'&&k!=='url')return;this.err=k;netUI()},
+  denied(e){if(e&&String(e.code||e.message||e).toLowerCase().includes('permission'))this.fail('deny')}};
+const now=()=>Date.now()+FB.off;
+function netUI(){
+  const el=$('netStatus');if(!el)return;
+  let t='',cls='';
+  if(!FIREBASE_CONFIG){t='온라인 설정 없음: 같은 브라우저 탭끼리만 연결됨';cls='warn'}
+  else if(FB.err){t='연결 문제: '+NET_MSG[FB.err]+(FB.err==='url'&&FB.fix?FB.fix:'');cls='bad'}
+  else if(FB.ok){t='서버 연결됨';cls='good'}
+  else{t='서버 연결 중…';cls=''}
+  el.textContent=t;el.className='netline '+cls;
+  const hm=$('homeMsg');if(hm&&!hm.dataset.busy)hm.textContent=FB.err?'연결 문제 있음: 방에 들어가면 자세히 보여 줌.':'';
+}
 const LIVE=['start','tie','pick','drop','say','ranked','again'];
-const Net={ch:null,ref:null,seen:new Set(),joined:0,
-  async open(code){this.close();this.joined=Date.now();if(S.solo)return;
-    try{await FB.init()}catch(e){}
-    if(FB.db){this.ref=FB.db.ref('xmas/rooms/'+code);
-      this.ref.child('ev').on('child_added',s=>{const v=s.val();if(!v||(LIVE.includes(v.t)&&v.ts<this.joined-1500))return;recv(v)});
-      this.ref.child('pos').on('value',s=>{const v=s.val();if(v&&v.from!==S.uid)onEv(v)});
-    }else if('BroadcastChannel' in window){this.ch=new BroadcastChannel('xmas-'+code);this.ch.onmessage=e=>recv(e.data)}},
-  post(ev){if(this.ref)this.ref.child('ev').push(ev);else if(this.ch)this.ch.postMessage(ev)},
-  pos(ev){if(this.ref)this.ref.child('pos').set(ev);else if(this.ch)this.ch.postMessage(ev)},
+const Net={ch:null,ref:null,seen:new Set(),old:new Set(),
+  async open(code){this.close();if(S.solo)return;
+    await FB.init();
+    if(FB.db&&FB.err!=='load'){this.ref=FB.db.ref('xmas/rooms/'+code);const ref=this.ref;this.old=new Set();
+      try{const snap=await ref.child('ev').once('value');snap.forEach(c=>{this.old.add(c.key)})}catch(e){FB.denied(e)}
+      if(this.ref!==ref)return;
+      ref.child('ev').on('child_added',s=>{const v=s.val();if(!v||(this.old.has(s.key)&&LIVE.includes(v.t)))return;recv(v)},e=>FB.denied(e));
+      ref.child('pos').on('value',s=>{const v=s.val();if(v&&v.from!==S.uid)onEv(v)},e=>FB.denied(e));
+    }else if('BroadcastChannel' in window){this.ch=new BroadcastChannel('xmas-'+code);this.ch.onmessage=e=>recv(e.data)}
+    netUI()},
+  post(ev){if(this.ref)this.ref.child('ev').push(ev).catch(e=>FB.denied(e));else if(this.ch)this.ch.postMessage(ev)},
+  pos(ev){if(this.ref)this.ref.child('pos').set(ev).catch(()=>{});else if(this.ch)this.ch.postMessage(ev)},
   close(){if(this.ch){this.ch.close();this.ch=null}if(this.ref){this.ref.child('ev').off();this.ref.child('pos').off();this.ref=null}}};
 function recv(v){if(v.t==='pos'){if(v.from!==S.uid)onEv(v);return}if(Net.seen.has(v.id))return;Net.seen.add(v.id);if(v.from===S.uid)return;onEv(v)}
-function send(ev){ev.id=S.uid+'-'+(++S.n);ev.ts=Date.now();ev.from=S.uid;Net.seen.add(ev.id);onEv(ev);if(!S.solo)Net.post(ev)}
+function send(ev){ev.id=S.uid+'-'+(++S.n);ev.ts=now();ev.from=S.uid;Net.seen.add(ev.id);onEv(ev);if(!S.solo)Net.post(ev)}
 const sendMe=ask=>{if(!S.solo)send({t:'me',uid:S.uid,role:S.role,char:S.role?S.chars[S.role]:null,ready:S.ready,host:S.host,ask:!!ask})};
 const partner=()=>Object.values(S.players).find(p=>p.uid!==S.uid);
 function charOf(role){if(S.solo||S.role===role)return S.chars[role];const p=partner();return p&&p.role===role?p.char:null}
@@ -508,6 +546,7 @@ document.querySelectorAll('.snow').forEach(el=>el.innerHTML=Array.from({length:2
 /* ---------- lobby ---------- */
 const curRole=()=>S.solo?S.editRole:S.role;
 function renderLobby(){
+  netUI();
   const pt=partner();
   $('lbCode').textContent=S.code;$('codeBox').hidden=S.solo;
   $('lbStatus').textContent=(S.random&&!pt)?'랜덤 상대 찾는 중… (1분 동안 대기)':S.solo?'혼자 연습 중 · 둘 다 내가 조종':pt?`친구 들어옴!${pt.role?' ('+RN[pt.role]+')':''}`:'친구를 기다리는 중…';
@@ -549,7 +588,7 @@ document.addEventListener('input',e=>{if(e.target.id==='cp'){S.chars[curRole()].
 document.addEventListener('change',e=>{if(e.target.id==='cp')renderCustom()});
 $('pairname').oninput=e=>{S.pair=e.target.value;if(!S.solo)send({t:'pair',name:S.pair});updateStart()};
 $('readyBtn').onclick=()=>{S.ready=!S.ready;sendMe();updateStart()};
-$('startBtn').onclick=()=>{if(!$('startBtn').disabled)send({t:'start',seed:Math.floor(Math.random()*1e9),t0:Date.now()+3600})};
+$('startBtn').onclick=()=>{if(!$('startBtn').disabled)send({t:'start',seed:Math.floor(Math.random()*1e9),t0:now()+3600})};
 $('cpy').onclick=async()=>{try{await navigator.clipboard.writeText(S.code);$('lbStatus').textContent='코드 복사 완료'}catch(e){$('lbStatus').textContent='코드 직접 알려 주기: '+S.code}};
 function leave(){if(S.random){clearWait();S.random=false}if(!S.solo&&S.code)Net.post({t:'bye',from:S.uid,id:S.uid+'-bye'+Date.now(),ts:Date.now()});Net.close();S.players={};G=null;show('home');loadRank($('rankHome'))}
 $('lbBack').onclick=leave;$('toHome').onclick=leave;
@@ -567,20 +606,20 @@ const Stats={bump(k){try{if(!FB.db)return;const inc=firebase.database.ServerValu
 /* ---------- random match: one waiting slot, claimed atomically ---------- */
 const WAIT_MS=60000;let waitTimer=null;
 async function randomMatch(){
-  $('homeMsg').textContent='상대 찾는 중…';$('rnd').disabled=true;
+  $('homeMsg').dataset.busy=1;$('homeMsg').textContent='상대 찾는 중…';$('rnd').disabled=true;
   try{await FB.init()}catch(e){}
   let code=null,host=false;
   if(FB.db){
     const ref=FB.db.ref('xmas/queue/waiting');let took=null;
-    try{const r=await ref.transaction(w=>{if(w&&w.uid!==S.uid&&Date.now()-w.ts<WAIT_MS){took=w.code;return null}took=null;return {uid:S.uid,code:(w&&w.uid===S.uid)?w.code:newCode(),ts:Date.now()}});
+    try{const r=await ref.transaction(w=>{if(w&&w.uid!==S.uid&&now()-w.ts<WAIT_MS){took=w.code;return null}took=null;return {uid:S.uid,code:(w&&w.uid===S.uid)?w.code:newCode(),ts:now()}});
       const v=r.snapshot.val();if(r.committed){if(v&&v.uid===S.uid){code=v.code;host=true}else if(took){code=took}}}catch(e){}
   }else{
     try{const w=JSON.parse(localStorage.getItem('xmas-wait')||'null');
       if(w&&w.uid!==S.uid&&Date.now()-w.ts<WAIT_MS){code=w.code;localStorage.removeItem('xmas-wait')}
       else{code=newCode();host=true;localStorage.setItem('xmas-wait',JSON.stringify({uid:S.uid,code,ts:Date.now()}))}}catch(e){code=newCode();host=true}
   }
-  $('rnd').disabled=false;
-  if(!code){$('homeMsg').textContent='매칭 실패. 다시 눌러 줘';return}
+  $('rnd').disabled=false;delete $('homeMsg').dataset.busy;
+  if(!code){$('homeMsg').textContent=FB.err?'매칭 실패: '+NET_MSG[FB.err]:'매칭 실패. 다시 눌러 줘';return}
   $('homeMsg').textContent='';
   S.random=true;
   if(host){Stats.bump('rooms');keepWaiting()}else Stats.bump('randomRooms');
@@ -588,7 +627,7 @@ async function randomMatch(){
 }
 function keepWaiting(){clearInterval(waitTimer);waitTimer=setInterval(()=>{
   if(!S.random||partner()){clearWait();return}
-  if(FB.db)FB.db.ref('xmas/queue/waiting').transaction(w=>w&&w.uid===S.uid?{...w,ts:Date.now()}:w).catch(()=>{});
+  if(FB.db)FB.db.ref('xmas/queue/waiting').transaction(w=>w&&w.uid===S.uid?{...w,ts:now()}:w).catch(()=>{});
   else try{const w=JSON.parse(localStorage.getItem('xmas-wait')||'null');if(w&&w.uid===S.uid){w.ts=Date.now();localStorage.setItem('xmas-wait',JSON.stringify(w))}}catch(e){}
 },20000)}
 function clearWait(){clearInterval(waitTimer);waitTimer=null;
@@ -634,7 +673,7 @@ function applyDrop(ev){G.rud.carry=null;const x=HX[ev.k]+36;
   else{BGM.sfx('bad');G.pen+=3;flo(x,960,'-3초 '+(ev.why||''),'#c8423b',1);rudRig.act('oops',.6)}}
 const flo=(x,y,txt,col,puff)=>G.floats.push({x,y,txt,col,puff,t:0});
 function say(role,txt){G.bub[role]={txt:String(txt).slice(0,20),until:G.clock+2.8}}
-function elfTie(r){if(!G||G.over||Date.now()<G.t0)return;const it=G.belt.find(b=>b.st==='wait');if(!it)return;
+function elfTie(r){if(!G||G.over||now()<G.t0)return;const it=G.belt.find(b=>b.st==='wait');if(!it)return;
   if(G.pile.length+G.belt.filter(b=>b.st==='out').length>=PILE_MAX){say('elf','더미가 꽉 찼어!');return}
   send({t:'tie',i:it.i,r})}
 
@@ -681,7 +720,7 @@ function drawDyn(){
 }
 function gameUpdate(dt){
   G.clock+=dt;
-  const pre=G.t0-Date.now(),running=pre<=0&&!G.over;
+  const pre=G.t0-now(),running=pre<=0&&!G.over;
   const cnt=$('count');
   if(pre>0){cnt.hidden=false;cnt.textContent=Math.ceil(pre/1000)}else if(pre>-700&&!G.over){cnt.hidden=false;cnt.textContent='시작!'}else cnt.hidden=true;
   let rem=DUR-Math.max(0,-pre)/1000-G.pen;
@@ -773,8 +812,11 @@ function renderHow(){
 $('howto').addEventListener('click',e=>{const b=e.target.closest('[data-how]');if(b){howI=+b.dataset.how;renderHow()}});
 $('howPrev').onclick=()=>{if(howI>0){howI--;renderHow()}};
 $('howNext').onclick=()=>{howI=(howI+1)%HOW.length;renderHow()};
-$('howBtn').onclick=()=>{howI=0;renderHow();addDoodles();$('howto').hidden=false;$('howClose').focus()};
-$('howClose').onclick=()=>{$('howto').hidden=true;$('howBtn').focus()};
+let howFrom=null;
+function openHow(btn){howFrom=btn;howI=0;renderHow();addDoodles();$('howto').hidden=false;$('howClose').focus()}
+$('howBtn').onclick=()=>openHow($('howBtn'));
+$('howBtn2').onclick=()=>openHow($('howBtn2'));
+$('howClose').onclick=()=>{$('howto').hidden=true;(howFrom||$('howBtn')).focus()};
 $('howto').onclick=e=>{if(e.target.id==='howto')$('howto').hidden=true};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('howto').hidden)$('howto').hidden=true});
 /* wobbly handwritten headings */

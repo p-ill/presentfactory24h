@@ -256,8 +256,15 @@ button:focus-visible,input:focus-visible{outline:3px dashed var(--blue);outline-
 #game .hud>div{display:flex;align-items:baseline;gap:8px;padding:2px 12px}
 #game .hud small{display:inline;font-size:13px}
 #game .hud b{font-size:24px;line-height:1.2}
-#game .scenebox{flex:1 1 0;min-height:0;height:auto;width:auto;min-width:0;max-width:100%;aspect-ratio:1000/1250;align-self:center}
-#game .side{flex:0 1 auto;max-height:40%;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+/* board as wide as the ribbon panel, but always leaving room for the controls this player needs */
+#game{--need:60px}
+#game:has(#ctlElf:not([hidden])){--need:128px}
+#game .rib kbd{display:none}
+#game #ctlElf .hand{margin-bottom:6px}
+#game .scenebox{flex:0 0 auto;width:min(100%,calc((100dvh - 76px - var(--need) - env(safe-area-inset-bottom,0px))*.8));height:auto;min-width:0;max-width:100%;aspect-ratio:1000/1250;align-self:center}
+#game .side{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:8px;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#game .side>*{flex:0 0 auto}
+#game #ctlElf{order:-1}
 .mute{top:max(10px,env(safe-area-inset-top,0px));bottom:auto}
 .hud{grid-template-columns:auto auto minmax(0,1fr);align-items:center}
 .hud b{font-size:30px}
@@ -813,7 +820,7 @@ $('pcodeGo').onclick=async()=>{
 $('resCodeCopy').onclick=async()=>{try{await navigator.clipboard.writeText(S.pcode||'');$('resCodeCopy').textContent='복사됨!'}catch(e){$('resCodeCopy').textContent='꾹 눌러 복사'}setTimeout(()=>{$('resCodeCopy').textContent='복사'},1500)};
 $('pairname').oninput=e=>{S.pair=e.target.value;if(!S.solo)send({t:'pair',name:S.pair});updateStart()};
 $('readyBtn').onclick=()=>{S.ready=!S.ready;sendMe();updateStart()};
-$('startBtn').onclick=()=>{if(!$('startBtn').disabled)send({t:'start',seed:Math.floor(Math.random()*1e9),t0:now()+3500})};
+$('startBtn').onclick=()=>{if(!$('startBtn').disabled)send({t:'start',seed:Math.floor(Math.random()*1e9),t0:now()+5200})};
 $('cpy').onclick=async()=>{try{await navigator.clipboard.writeText(S.code);$('lbStatus').textContent='코드 복사 완료'}catch(e){$('lbStatus').textContent='코드 직접 알려 주기: '+S.code}};
 function leave(){if(S.random){clearWait();S.random=false}if(!S.solo&&S.code)Net.post({t:'bye',from:S.uid,id:S.uid+'-bye'+Date.now(),ts:Date.now()});Net.close();S.players={};G=null;show('home');loadHome()}
 $('lbBack').onclick=leave;$('toHome').onclick=leave;

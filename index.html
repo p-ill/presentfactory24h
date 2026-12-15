@@ -813,7 +813,7 @@ $('pcodeGo').onclick=async()=>{
 $('resCodeCopy').onclick=async()=>{try{await navigator.clipboard.writeText(S.pcode||'');$('resCodeCopy').textContent='복사됨!'}catch(e){$('resCodeCopy').textContent='꾹 눌러 복사'}setTimeout(()=>{$('resCodeCopy').textContent='복사'},1500)};
 $('pairname').oninput=e=>{S.pair=e.target.value;if(!S.solo)send({t:'pair',name:S.pair});updateStart()};
 $('readyBtn').onclick=()=>{S.ready=!S.ready;sendMe();updateStart()};
-$('startBtn').onclick=()=>{if(!$('startBtn').disabled)send({t:'start',seed:Math.floor(Math.random()*1e9),t0:now()+5200})};
+$('startBtn').onclick=()=>{if(!$('startBtn').disabled)send({t:'start',seed:Math.floor(Math.random()*1e9),t0:now()+3500})};
 $('cpy').onclick=async()=>{try{await navigator.clipboard.writeText(S.code);$('lbStatus').textContent='코드 복사 완료'}catch(e){$('lbStatus').textContent='코드 직접 알려 주기: '+S.code}};
 function leave(){if(S.random){clearWait();S.random=false}if(!S.solo&&S.code)Net.post({t:'bye',from:S.uid,id:S.uid+'-bye'+Date.now(),ts:Date.now()});Net.close();S.players={};G=null;show('home');loadHome()}
 $('lbBack').onclick=leave;$('toHome').onclick=leave;

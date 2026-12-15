@@ -98,6 +98,8 @@ input[type=text]{width:100%;font:16px "Poor Story";padding:10px 16px;background:
 .note{min-height:1.5em;color:var(--green);font-weight:bold;margin:0}
 #game{min-height:100svh}
 .gwrap{display:grid;grid-template-columns:auto minmax(250px,310px);grid-template-areas:"scene hud" "scene side";grid-template-rows:auto 1fr;gap:12px 18px;justify-content:center;height:100svh;padding:12px max(12px,env(safe-area-inset-right,0px)) 12px max(12px,env(safe-area-inset-left,0px))}
+#game.on .scenebox,#game.on #ribs{touch-action:none}
+html:has(#game.on),html:has(#game.on) body{overscroll-behavior:none}
 .scenebox{grid-area:scene;position:relative;touch-action:none;height:calc(100svh - 24px);aspect-ratio:1000/1250;max-width:calc(100vw - 350px);overflow:hidden;background:#fff}
 .scenebox svg{display:block;width:100%;height:100%;touch-action:none;user-select:none}
 #gsvg .st{font-family:"Poor Story","Poor Story",sans-serif;font-weight:400;fill:var(--ink)}
@@ -169,7 +171,8 @@ h1,h2,.htag,.hint,.lede,.brand,.status,.pairline,.roleline,.code,.note,.lab,.sig
 #home .app{min-height:100svh;display:flex;flex-direction:column;padding-top:max(14px,env(safe-area-inset-top,0px))}
 #result .app{padding-top:max(66px,calc(env(safe-area-inset-top,0px) + 56px))}
 .apptop{display:flex;justify-content:flex-start;gap:8px;min-height:44px}
-.btn.give{background:#ffd3dc}
+.btn.give{background:#ffc2cf}
+.btn.give.big{display:block;width:100%;margin-top:10px;font-size:20px;padding:12px}
 h1.logo{text-align:center;font-size:clamp(46px,13vw,64px);margin:4px 0 0}
 #home .htag{text-align:center;margin:4px 0 6px}
 .podium svg{display:block;width:100%;height:auto;max-height:max(170px,calc(100svh - 430px))}
@@ -222,7 +225,7 @@ h1.logo{text-align:center;font-size:clamp(46px,13vw,64px);margin:4px 0 0}
 .photobox .hint{margin-top:6px;font-size:13px}
 .linkbtn{display:block;margin:4px auto 0;background:none;border:0;font:15px "Poor Story";color:var(--soft);text-decoration:underline;padding:8px;cursor:pointer}
 .donatesheet,.photosheet{width:min(420px,100%);text-align:center}
-.donatetxt{font-size:18px;margin:14px 0 8px;word-break:keep-all}
+.donatetxt{font-size:16px;line-height:1.75;margin:14px 0 18px;word-break:keep-all}
 .donatenote{word-break:keep-all}
 .donatenote{color:var(--soft);font-size:15px;margin:0 0 16px}
 #donateGo{display:block;text-decoration:none}
@@ -275,7 +278,7 @@ button:focus-visible,input:focus-visible{outline:3px dashed var(--blue);outline-
 <!-- HOME -->
 <div id="home" class="screen on">
 <div class="app">
-<div class="apptop"><button class="btn small memo" id="howBtn">요정 메모</button><button class="btn small give" id="donateBtn">후원</button></div>
+<div class="apptop"><button class="btn small memo" id="howBtn">요정 메모</button></div>
 <h1 class="logo">선물공장24시</h1>
 <div class="podium"><svg id="podium" viewBox="0 0 600 440" role="img" aria-label="배달 랭킹 1, 2, 3위 시상대"></svg></div>
 <section class="mycard">
@@ -300,8 +303,7 @@ button:focus-visible,input:focus-visible{outline:3px dashed var(--blue);outline-
 <div class="modal" id="donateSheet" hidden role="dialog" aria-modal="true" aria-labelledby="donateTitle">
 <div class="sheet donatesheet"><button class="btn small x" id="donateClose">닫기</button>
 <h2 id="donateTitle">요정 야근비 후원</h2>
-<p class="donatetxt">선물공장24시는 끝까지 무료!<br>재밌게 했다면 커피 한 잔 값으로 요정 야근을 덜어 주기.</p>
-<p class="donatenote">모든 후원금은 서버비 및 개발비로 쓰입니다.<br>즐겨주셔서 정말 감사합니다.</p>
+<p class="donatetxt">해당 게임을 플레이해주신 모든 분께 감사드립니다.<br>모든 후원은 서버 유지 및 개발 비용으로 쓰입니다.<br>항상 감사합니다!</p>
 <a class="btn go" id="donateGo" target="_blank" rel="noopener">후원하러 가기</a>
 <p class="hint" id="donateMsg"></p>
 </div></div>
@@ -393,8 +395,8 @@ button:focus-visible,input:focus-visible{outline:3px dashed var(--blue);outline-
 </div>
 <div class="resbtns">
 <button class="btn go big" id="again">다시 시작하기</button>
+<button class="btn give big" id="donateRes">요정 야근비 후원하기</button>
 <button class="btn" id="toHome">나가기</button>
-<button class="linkbtn" id="donateRes">요정 야근비 후원하기</button>
 </div>
 <div class="scene resscene"><svg id="resPair" viewBox="0 0 600 290" role="img" aria-label="배달을 마친 페어"></svg></div>
 </div>
@@ -985,6 +987,8 @@ addEventListener('keyup',e=>{if(KM[e.key])K[KM[e.key]]=0});
 let pDown=false;
 const toTarget=e=>{if(!G||!myRud())return;const svg=$('gsvg'),pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());if(p.y>430)G.tgt={x:clampN(p.x,BX0,BX1),y:clampN(p.y,BY0,BY1),t:0}};
 const inBoard=e=>{const b=$('gsvg').getBoundingClientRect();return e.clientX>=b.left-6&&e.clientX<=b.right+6&&e.clientY>=b.top-6&&e.clientY<=b.bottom+6};
+/* while a round is on screen, finger drags steer Santa and never scroll or bounce the page */
+document.addEventListener('touchmove',e=>{if($('game').classList.contains('on')&&(pDown||e.target.closest('.scenebox,.rib,#ribs')))e.preventDefault()},{passive:false});
 $('game').addEventListener('pointerdown',e=>{if(!G||!myRud()||!inBoard(e)||e.target.closest('button,input,form'))return;e.preventDefault();pDown=true;try{$('game').setPointerCapture(e.pointerId)}catch(err){}toTarget(e)});
 $('game').addEventListener('pointermove',e=>{if(pDown)toTarget(e)});
 $('game').addEventListener('pointercancel',()=>{pDown=false});
@@ -996,10 +1000,10 @@ $('chatf').onsubmit=e=>{e.preventDefault();const v=$('chatIn').value.trim();if(v
 
 /* ---------- how to play: a real game screen with numbered notes ---------- */
 const HOW=[
-{x:300,y:40,ring:[612,110,370,84],t:'포장지·끈 짝꿍표',b:'<p>포장지마다 묶을 끈 색이 정해져 있음.</p><p>이 짝은 <b>판마다 랜덤</b>임. 외워도 소용없음. 그때그때 볼 것!</p>'},
-{x:478,y:250,ring:[420,318,54,44],t:'빨간 화살표 선물',b:'<p>내가(요정) 지금 묶어야 하는 선물.</p><p>포장지 무늬 보고 → ①번 짝꿍표에서 끈 색 찾기.</p>'},
-{pc:[1050,200,[1225,280,185,90]],mo:[560,1290,[765,1345,235,58]],t:'끈 버튼',b:{pc:'<p>끈 고르는 버튼. 키보드 숫자 <b>1~4</b>로 누르는 게 훨씬 빠름.</p><p>빨리 묶을수록 다음 선물이 바로 옴. 손 빠른 게 장땡.</p>',mo:'<p>끈 고르는 버튼. 손가락으로 톡.</p><p>빨리 묶을수록 다음 선물이 바로 옴. 손 빠른 게 장땡.</p>'}},
-{x:960,y:470,ring:[880,560,70,110],t:'선물 더미',b:'<p>내가 묶은 선물 쌓이는 곳. <b>5개 꽉 차면</b> 나는 손 놓고 기다려야 함. (산타한테 빨리 오라고 재촉할 것)</p><p>산타가 썰매 끌고 가까이 오면 맨 위 선물이 <b>하나씩</b> 알아서 실림.</p>'},
+{x:300,y:40,ring:[612,110,370,84],t:'포장지·끈 짝꿍표',b:'<p>선물마다 묶을 끈 색이 정해져 있음.</p>'},
+{x:478,y:250,ring:[420,318,54,44],t:'빨간 화살표 선물',b:'<p>내가(요정) 지금 묶어야 하는 선물.</p><p>포장지 무늬와 맞는 끈 색 찾기.</p>'},
+{pc:[1050,200,[1225,280,185,90]],mo:[560,1290,[765,1345,235,58]],t:'끈 버튼',b:{pc:'<p>끈 고르는 버튼. 키보드 숫자 <b>1~4</b>로 누르는 게 훨씬 빠름.</p><p>빨리 묶을수록 선물이 빠르게 쌓임.<br>손 빠른 게 장땡.</p>',mo:'<p>끈 고르는 버튼. 손가락으로 톡.</p><p>빨리 묶을수록 선물이 빠르게 쌓임.<br>손 빠른 게 장땡.</p>'}},
+{x:960,y:470,ring:[880,560,70,110],t:'선물 더미',b:'<p>내가 묶은 선물 쌓이는 곳. <b>5개 꽉 차면</b> 나는 손 놓고 기다려야 함.<br>(산타한테 빨리 오라고 재촉할 것!)</p><p>산타가 썰매 끌고 가까이 오면 맨 위 선물이 <b>하나씩</b> 알아서 실림.</p>'},
 {x:800,y:770,ring:[700,880,120,90],t:'썰매에 실린 선물',b:{pc:'<p>산타는 이 선물의 <b>끈 색만</b> 보면 됨. 포장지는 신경 안 써도 됨.</p><p>이동: 마을 아무 데나 <b>클릭</b>하면 그쪽으로 달려감. <b>방향키</b>나 <b>WASD</b>도 됨.</p>',mo:'<p>산타는 이 선물의 <b>끈 색만</b> 보면 됨. 포장지는 신경 안 써도 됨.</p><p>이동: 마을 아무 데나 <b>톡</b> 치면 그쪽으로 달려감. 손가락을 <b>꾹 누른 채 끌면</b> 졸졸 따라옴.</p>'}},
 {x:300,y:960,ring:[375,1110,120,140],t:'끈 색 = 지붕 색',b:'<div class="key"><b>산타는 어디로?</b><br>끈 색이랑 <b>지붕 색이 같은 집</b> 문 앞까지 가면 배달 끝.</div><p>지붕 색 다르면 실패. 내가 끈 잘못 묶었으면 어느 집 가도 실패 (미안). 집 순서도 판마다 섞임.</p>'},
 {pc:[1050,20,[1225,70,185,60]],mo:[40,1290,[260,1345,240,58]],t:'남은 시간이랑 배달 수',b:'<p>한 판에 <b>90초</b>. 배달 실패할 때마다 <b>3초</b>씩 깎임.</p><p>배달 개수 = <b>배달 랭킹</b> 점수. 동점이면 먼저 세운 기록이 위.</p>'}];
@@ -1031,7 +1035,7 @@ function demoBase(){
 function renderHow(){
   const pc=isPC(),mode=pc?'pc':'mo';if(!DEMO[mode])DEMO[mode]=demoBase();
   const h=hv(HOW[howI]),[cx,cy,rx,ry]=h.ring;
-  $('howDev').textContent=pc?'PC 버전 설명 · 키보드로 하는 법':'모바일 버전 설명 · 터치로 하는 법';
+  $('howDev').textContent=pc?'PC 버전 설명 · 키보드로 하는 법':'모바일 버전 설명';
   const marks=HOW.map(hv).map((m,i)=>`<g class="mk" data-how="${i}"><circle cx="${m.x}" cy="${m.y}" r="30" fill="${i===howI?RIB[0].c:'#fff'}" stroke="${CK}" stroke-width="4"/><text x="${m.x}" y="${m.y+12}" text-anchor="middle" font-family="Poor Story" font-size="36" fill="${i===howI?'#fff':CK}">${i+1}</text></g>`).join('');
   $('demo').innerHTML=`<svg viewBox="${pc?'0 0 1420 1250':'0 0 1000 1420'}" role="img" aria-label="게임 화면 설명 그림">${DEMO[mode]}<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="rgba(255,212,0,.18)" stroke="${RIB[0].c}" stroke-width="6" stroke-dasharray="14 10"/>${marks}</svg>`;
   $('howNum').innerHTML=HOW.map(hv).map((m,i)=>`<button data-how="${i}" aria-pressed="${i===howI}" aria-label="${i+1}번 ${m.t}">${i+1}</button>`).join('');
@@ -1105,17 +1109,27 @@ async function getPhoto(code){try{if(!code||code.length!==6)return null;let p,re
   return p&&JPG_RE.test(p.img||'')&&rep<3?p:null}catch(e){return null}}
 async function loadPhotos(top){const got={};await Promise.all(top.map(async e=>{if(e&&e.key){const p=await getPhoto(e.key);if(p)got[e.key]=p}}));
   const same=JSON.stringify(Object.keys(got).map(k=>k+got[k].ts))===JSON.stringify(Object.keys(PHOTOS).map(k=>k+PHOTOS[k].ts));PHOTOS=got;if(!same)podiumSVG(top)}
-async function squash(file){const u=URL.createObjectURL(file);try{const im=new Image();im.src=u;await im.decode();const w=im.naturalWidth,h=im.naturalHeight,m=Math.min(w,h),N=240;
+function loadPic(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{ok({im,w:im.naturalWidth,h:im.naturalHeight,done:()=>URL.revokeObjectURL(u)})};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('read'))};im.src=u})}
+async function squash(file){let src;
+  /* big phone photos: let the browser shrink while decoding (iOS Safari refuses huge images otherwise) */
+  if(window.createImageBitmap){try{const b0=await createImageBitmap(file);const k=Math.min(1,1200/Math.min(b0.width,b0.height));
+    if(k<1){const c=document.createElement('canvas');c.width=Math.round(b0.width*k);c.height=Math.round(b0.height*k);c.getContext('2d').drawImage(b0,0,0,c.width,c.height);b0.close&&b0.close();src={im:c,w:c.width,h:c.height,done(){}}}
+    else src={im:b0,w:b0.width,h:b0.height,done(){b0.close&&b0.close()}}}catch(e){src=null}}
+  if(!src)src=await loadPic(file);
+  try{const im=src.im,w=src.w,h=src.h,m=Math.min(w,h),N=240;
   const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,N,N);x.drawImage(im,(w-m)/2,(h-m)/2,m,m,0,0,N,N);
-  let q=.75,d=c.toDataURL('image/jpeg',q);while(d.length>45000&&q>.35){q-=.1;d=c.toDataURL('image/jpeg',q)}return d}finally{URL.revokeObjectURL(u)}}
+  let q=.75,d=c.toDataURL('image/jpeg',q);while(d.length>45000&&q>.35){q-=.1;d=c.toDataURL('image/jpeg',q)}return d}finally{src.done()}}
 async function putPhoto(code,img){if(FB.db){if(img)await FB.db.ref('xmas/photos/'+code).set({img,ts:now()});else await FB.db.ref('xmas/photos/'+code).remove();return}
   const m=JSON.parse(localStorage.getItem('xmas-photos')||'{}');if(img)m[code]={img,ts:Date.now()};else delete m[code];localStorage.setItem('xmas-photos',JSON.stringify(m))}
 async function showPhotoBox(code){$('photoBox').hidden=false;const p=await getPhoto(code);$('photoBtn').textContent=p?'페어 사진 바꾸기':'단상에 페어 사진 올리기';$('photoDel').hidden=!p}
 $('photoBtn').onclick=()=>$('photoFile').click();
 $('photoFile').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f||!S.pcode)return;
   const msg=$('photoMsg');msg.textContent='사진 줄이는 중…';$('photoBtn').disabled=true;
-  try{const d=await squash(f);await putPhoto(S.pcode,d);msg.textContent=`올라감! (${Math.round(d.length*3/4/1024)}KB) 1~3위 안이면 단상에 바로 걸림.`;showPhotoBox(S.pcode)}
-  catch(err){msg.textContent='이 사진은 못 읽었음. 다른 사진으로 해 줘.'}
+  let d;try{d=await squash(f)}catch(err){msg.textContent='이 사진은 못 읽었음. 다른 사진으로 해 줘.';$('photoBtn').disabled=false;return}
+  try{await Promise.race([putPhoto(S.pcode,d),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),12000))]);
+    msg.textContent=`올라감! (${Math.round(d.length*3/4/1024)}KB) 1~3위 안이면 단상에 바로 걸림.`;showPhotoBox(S.pcode)}
+  catch(err){msg.textContent=/permission|denied/i.test(String(err&&(err.code||err.message)))?'서버가 사진을 막았음. (관리자: Firebase 규칙 업데이트 필요)':'사진 올리다 끊겼음. 잠깐 뒤에 다시.'}
   $('photoBtn').disabled=false};
 $('photoDel').onclick=async()=>{if(!S.pcode)return;try{await putPhoto(S.pcode,null);$('photoMsg').textContent='사진 내렸음.';showPhotoBox(S.pcode)}catch(e){}};
 $('podium').addEventListener('click',e=>{const g=e.target.closest('.pph');if(!g)return;let top=[];try{top=JSON.parse($('podium').dataset.top||'[]')}catch(err){}
@@ -1130,9 +1144,9 @@ $('photoReport').onclick=async()=>{const sh=$('photoSheet'),k=sh.dataset.key+'/'
 $('photoClose').onclick=()=>{$('photoSheet').hidden=true};
 $('photoSheet').onclick=e=>{if(e.target.id==='photoSheet')$('photoSheet').hidden=true};
 /* ---------- donation sheet ---------- */
-const DONATE_URL='';
+const DONATE_URL='https://link2.my/@avera9__e?e=link';
 function openDonate(){const ok=/^https:\/\//.test(DONATE_URL);$('donateGo').hidden=!ok;if(ok)$('donateGo').href=DONATE_URL;$('donateMsg').textContent=ok?'':'후원 링크 준비 중!';openSheet('donateSheet')}
-$('donateBtn').onclick=openDonate;$('donateRes').onclick=openDonate;
+$('donateRes').onclick=openDonate;
 $('donateClose').onclick=()=>{$('donateSheet').hidden=true};
 $('donateSheet').onclick=e=>{if(e.target.id==='donateSheet')$('donateSheet').hidden=true};
 FB.init().catch(()=>{}).finally(()=>loadHome());

@@ -129,6 +129,10 @@ html:has(#game.on),html:has(#game.on) body{overscroll-behavior:none}
 .resgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,44px);align-items:start}
 .resbtns{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
 .wob span{display:inline-block}
+.clock{position:fixed;top:max(14px,calc(env(safe-area-inset-top,0px) + 4px));left:50%;transform:translateX(-50%);z-index:30;pointer-events:none;font:14px "MinGyeong";color:var(--ink);background:#fffaf0;border:2px solid var(--ink);border-radius:999px;padding:3px 12px;white-space:nowrap;font-variant-numeric:tabular-nums;box-shadow:0 2px 0 var(--ink)}
+.clock small{font-size:11px;color:#6e675f;margin-left:5px}
+#game.on~.clock,body:has(#game.on) .clock{display:none}
+.gclock{margin:2px 0 0;font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums}
 .modal{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:rgba(45,42,38,.35)}
 .sheet{position:relative;width:min(1040px,100%);max-height:calc(100svh - 32px);overflow:auto;background:var(--paper);padding:22px clamp(16px,3vw,30px) 26px;border:2.5px solid var(--ink);border-radius:20px 16px 22px 14px;box-shadow:0 6px 0 var(--ink)}
 .sheet .x{position:absolute;right:16px;top:14px}
@@ -392,7 +396,7 @@ button:focus-visible,input:focus-visible{outline:3px dashed var(--blue);outline-
 <div class="hud"><div id="tBox"><small>남은 시간</small><b id="timer">1:30</b></div><div><small>배달</small><b id="score">0</b></div></div>
 <div class="scenebox"><svg id="gsvg" viewBox="0 0 1000 1250" role="img" aria-label="게임 화면: 위는 포장 작업대, 아래는 배달 마을"></svg><div class="count" id="count" hidden></div></div>
 <aside class="side">
-<div><p class="pairline" id="pairline"></p><p class="roleline" id="roleline"></p></div>
+<div><p class="pairline" id="pairline"></p><p class="gclock" id="gclock"></p><p class="roleline" id="roleline"></p></div>
 <div class="ctl" id="ctlElf"><p class="hand">끈 고르기 <small style="font:13px 'MinGyeong';color:var(--soft)">빨간 화살표 선물에 묶임</small></p><div class="ribs" id="ribs"></div></div>
 <div class="ctl" id="ctlRud"><p class="hand">루돌프 이동</p><p class="tiphint" id="rudHint">마을을 톡! 치면 그쪽으로 달려감. 꾹 누른 채 끌면 졸졸 따라옴.</p></div>
 <div class="ctl" id="chatBox"><p class="hand">말 걸기</p><div class="quick" id="quick"></div><form class="chatf" id="chatf"><input type="text" id="chatIn" maxlength="20" placeholder="20자까지"><button class="btn small">보내기</button></form></div>
@@ -440,6 +444,7 @@ button:focus-visible,input:focus-visible{outline:3px dashed var(--blue);outline-
 <h2 id="howTitle">요정의 야근 메모</h2><p class="memo-sub" id="howDev"></p>
 <div class="howgrid"><div class="demo" id="demo"></div><div class="howcard"><div class="hownum" id="howNum"></div><div id="howBody" aria-live="polite"></div><p class="sign">— 산타 요정 씀</p><div class="hownav"><button class="btn small" id="howPrev">이전</button><button class="btn small" id="howNext">다음</button></div></div></div></div>
 </div>
+<div class="clock" id="clock" aria-live="off" title="서버 시각 (한국 시간)"><span id="clockT">--.-- --:--:--</span></div>
 <button class="mute" id="mute" aria-pressed="false" aria-label="배경음악">♪ 켜짐</button>
 <script>
 {
@@ -645,18 +650,28 @@ const NET_MSG={
   load:'Firebase 스크립트를 못 불러옴. 인터넷 연결이나 광고 차단 확장을 확인해 줘.',
   url:'DB 주소가 틀림. 아래 주소로 FIREBASE_CONFIG의 databaseURL을 바꿔 줘: ',
   deny:'Firebase 규칙에서 막힘. 콘솔 → Realtime Database → 규칙 탭에 database.rules.json 내용을 붙여넣고 「게시」 눌러 줘.',
+  auth:'익명 로그인이 꺼져 있음. 콘솔 → Authentication → 로그인 방법에서 「익명」을 사용 설정해 줘.',
   slow:'DB 서버에 연결이 안 됨. 콘솔에서 Realtime Database를 만들었는지, databaseURL이 데이터 탭 맨 위 주소와 똑같은지 확인해 줘.'};
-const FB={db:null,ok:false,off:0,err:'',fix:'',busy:null,
+/* App Check (optional): put the reCAPTCHA v3 site key here after registering the site in Firebase console > App Check */
+const APPCHECK_SITE_KEY='';
+const FN_REGION='asia-southeast1';
+const FB={db:null,ok:false,off:0,err:'',fix:'',busy:null,uid:null,fn:null,
   init(){if(!FIREBASE_CONFIG)return Promise.resolve();if(this.busy)return this.busy;
     this.busy=(async()=>{const ld=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)});
-      try{await ld('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');await ld('https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js')}catch(e){this.fail('load');return}
+      const V='https://www.gstatic.com/firebasejs/10.12.2/';
+      try{await ld(V+'firebase-app-compat.js');await Promise.all(['database','auth','functions'].concat(APPCHECK_SITE_KEY?['app-check']:[]).map(n=>ld(V+'firebase-'+n+'-compat.js')))}catch(e){this.fail('load');return}
       try{firebase.database.enableLogging(m=>{const t=String(m);const u=t.match(/different region[^]*?(https:\/\/[^\s"']+)/i)||t.match(/database URL to (https:\/\/[^\s"']+)/i);if(u){this.fix=u[1].replace(/[.,]+$/,'');this.fail('url')}})}catch(e){}
       try{firebase.initializeApp(FIREBASE_CONFIG);this.db=firebase.database()}catch(e){this.fail('url');return}
+      if(APPCHECK_SITE_KEY)try{firebase.appCheck().activate(APPCHECK_SITE_KEY,true)}catch(e){}
+      try{const cur=firebase.auth().currentUser||(await new Promise(r=>{const off=firebase.auth().onAuthStateChanged(u=>{off();r(u)})}));
+        const u=cur||(await firebase.auth().signInAnonymously()).user;this.uid=u.uid;S.uid=u.uid}catch(e){this.fail('auth');this.db=null;return}
+      this.fn=firebase.app().functions(FN_REGION);
       this.db.ref('.info/serverTimeOffset').on('value',v=>{this.off=v.val()||0});
       const t=setTimeout(()=>{if(!this.ok&&!this.err)this.fail('slow')},9000);
       this.db.ref('.info/connected').on('value',v=>{this.ok=!!v.val();if(this.ok){clearTimeout(t);if(this.err==='slow')this.err=''}netUI()});
     })();return this.busy},
   fail(k){if(this.err==='url'&&k!=='url')return;this.err=k;netUI()},
+  async call(name,data){if(!this.fn)throw Object.assign(new Error('offline'),{code:'unavailable'});const r=await this.fn.httpsCallable(name,{timeout:20000})(data);return r.data},
   denied(e){if(e&&String(e.code||e.message||e).toLowerCase().includes('permission'))this.fail('deny')}};
 const now=()=>Date.now()+FB.off;
 function netUI(){
@@ -670,17 +685,25 @@ function netUI(){
   const hm=$('homeMsg');if(hm&&!hm.dataset.busy)hm.textContent=FB.err?'연결 문제 있음: 방에 들어가면 자세히 보여 줌.':'';
 }
 const LIVE=['start','tie','pick','drop','say','ranked','again'];
-const Net={ch:null,ref:null,seen:new Set(),old:new Set(),
-  async open(code){this.close();if(S.solo)return;
+const Net={ch:null,ref:null,seen:new Set(),old:new Set(),seat:null,
+  /* a room has two seats (a = maker, b = guest); only seat holders can read or write the room */
+  async claim(code,host){const base=FB.db.ref('xmas/rooms/'+code+'/slots');let s={};
+    try{s=(await base.once('value')).val()||{}}catch(e){}
+    if(s.a===S.uid)return 'a';if(s.b===S.uid)return 'b';
+    if(host){if(s.a)return 'taken';try{await base.child('a').set(S.uid);return 'a'}catch(e){return 'taken'}}
+    if(!s.a)return 'none';if(s.b)return 'full';try{await base.child('b').set(S.uid);return 'b'}catch(e){return 'full'}},
+  async open(code,host){this.close();if(S.solo)return 'ok';
     await FB.init();
-    if(FB.db&&FB.err!=='load'){this.ref=FB.db.ref('xmas/rooms/'+code);const ref=this.ref;this.old=new Set();
+    if(FB.db&&FB.err!=='load'){const seat=await this.claim(code,host);if(seat!=='a'&&seat!=='b')return seat;this.seat=seat;
+      this.ref=FB.db.ref('xmas/rooms/'+code);const ref=this.ref;this.old=new Set();
       try{const snap=await ref.child('ev').once('value');snap.forEach(c=>{this.old.add(c.key)})}catch(e){FB.denied(e)}
       if(this.ref!==ref)return;
       ref.child('ev').on('child_added',s=>{const v=s.val();if(!v||(this.old.has(s.key)&&LIVE.includes(v.t)))return;recv(v)},e=>FB.denied(e));
       ref.child('pos').on('value',s=>{const v=s.val();if(v&&v.from!==S.uid)onEv(v)},e=>FB.denied(e));
     }else if('BroadcastChannel' in window){this.ch=new BroadcastChannel('xmas-'+code);this.ch.onmessage=e=>recv(e.data)}
-    netUI()},
-  post(ev){if(this.ref)this.ref.child('ev').push(ev).catch(e=>FB.denied(e));else if(this.ch)this.ch.postMessage(ev)},
+    netUI();return 'ok'},
+  release(){if(this.ref&&this.seat){const r=this.ref.child('slots/'+this.seat);this.seat=null;r.remove().catch(()=>{})}},
+  post(ev){if(this.ref)this.ref.child('ev').push({...ev,sts:firebase.database.ServerValue.TIMESTAMP}).catch(e=>FB.denied(e));else if(this.ch)this.ch.postMessage(ev)},
   pos(ev){if(this.ref)this.ref.child('pos').set(ev).catch(()=>{});else if(this.ch)this.ch.postMessage(ev)},
   close(){if(this.ch){this.ch.close();this.ch=null}if(this.ref){this.ref.child('ev').off();this.ref.child('pos').off();this.ref=null}}};
 function recv(v){if(v.t==='pos'){if(v.from!==S.uid)onEv(v);return}if(Net.seen.has(v.id))return;Net.seen.add(v.id);if(v.from===S.uid)return;onEv(v)}
@@ -693,7 +716,7 @@ const PC_A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',newPcode=()=>Array.from({length:6}
 const snapList=s=>{const a=[];s.forEach(c=>{a.push({...c.val(),key:c.key})});return a};
 const localPairs=()=>{try{return JSON.parse(localStorage.getItem('xmas-rank-v2')||'{}')}catch(e){return {}}};
 const localList=()=>{let old=[];try{old=JSON.parse(localStorage.getItem('xmas-rank-v1')||'[]')}catch(e){}return old.concat(Object.entries(localPairs()).map(([k,v])=>({...v,key:k})))};
-const isMine=(e,m)=>!!m&&(m.code?e.key===m.code:(e.ts===m.ts&&e.pair===m.pair));
+const isMine=(e,m)=>!!m&&(m.rid?e.key===m.rid:m.code?e.key===m.code:(e.ts===m.ts&&e.pair===m.pair));
 const Rank={k:'xmas-rank-v1',
   async list(){try{if(FB.db){const s=await FB.db.ref('xmas/ranking').orderByChild('score').limitToLast(50).once('value');return sortR(snapList(s))}return sortR(localList())}catch(e){return []}},
   /* one ranking row per pair code: a returning pair keeps its best score, plays add up */
@@ -773,16 +796,16 @@ $('rankClose').onclick=()=>{$('rankSheet').hidden=true};
 $('rankSheet').onclick=e=>{if(e.target.id==='rankSheet')$('rankSheet').hidden=true};
 
 function onEv(ev){switch(ev.t){
-  case 'me':if(ev.uid===S.uid)return;S.players[ev.uid]=ev;if(S.random&&S.host&&waitTimer)clearWait();if(ev.ask){sendMe(false);if(S.host)send({t:'pair',name:S.pair,pcode:S.pcode||null,best:S.pbest||0})}if(S.screen==='lobby')renderLobby();break;
+  case 'me':if(ev.uid===S.uid)return;S.players[ev.uid]=ev;if(S.random&&S.host&&waitTimer)clearWait();if(ev.ask){sendMe(false);if(S.host)send({t:'pair',name:S.pair,pcode:S.pcode||null,best:S.pbest||0,rid:S.prid||null})}if(S.screen==='lobby')renderLobby();break;
   case 'bye':delete S.players[ev.from];if(S.screen==='lobby')renderLobby();break;
-  case 'pair':S.pair=String(ev.name||'');if('pcode' in ev){if(ev.pcode)setPcode(ev.pcode,S.pair,ev.best||0);else setPcode(null)}if(document.activeElement!==$('pairname'))$('pairname').value=S.pair;updateStart();break;
+  case 'pair':S.pair=String(ev.name||'');if('pcode' in ev){if(ev.pcode)setPcode(ev.pcode,S.pair,ev.best||0,ev.rid);else setPcode(null)}if(document.activeElement!==$('pairname'))$('pairname').value=S.pair;updateStart();break;
   case 'start':startGame(ev.seed,ev.t0);break;
   case 'tie':if(G)applyTie(ev.i,ev.r);break;
   case 'pick':if(G)applyPick(ev.i);break;
   case 'drop':if(G)applyDrop(ev);break;
   case 'pos':if(G&&!myRud()){G.rud.dx=ev.x;G.rud.dy=ev.y;G.rud.face=!!ev.f}break;
   case 'say':if(G)say(ev.role,ev.txt);break;
-  case 'ranked':if(S.last){S.last.ts=ev.ts;if(ev.code){S.last.key=ev.code;applyCode(ev.code,ev.best)}}if(S.screen==='result')liveRank();break;
+  case 'ranked':if(ev.r&&typeof ev.r==='object')applyServer(ev.r);break;
   case 'again':backToLobby();break;
 }}
 const myRud=()=>S.solo||S.role==='rudolph',myElf=()=>S.solo||S.role==='elf';
@@ -852,32 +875,36 @@ $('lobby').addEventListener('click',e=>{
 $('cname').oninput=e=>{const r=curRole();S.chars[r].name=e.target.value;$('tag').textContent=RN[r]+' '+(e.target.value||'이름 없음');charChanged(false)};
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.color;if(k){const c=S.chars[curRole()];c.colors={...(c.colors||{}),[k]:e.target.value};charChanged(false)}});
 
-function setPcode(code,name,best){S.pcode=code||null;S.pbest=code?best:0;const i=$('pairname');
+function setPcode(code,name,best,rid){S.pcode=code||null;S.pbest=code?best:0;S.prid=code?(rid||S.prid||null):null;const i=$('pairname');
   if(code){S.pair=name;i.value=name;i.readOnly=true;$('pcode').value=code;$('pcode').readOnly=true;$('pcodeGo').textContent='해제';$('pcodeMsg').textContent=`「${name}」 기록 이어가는 중 · 최고 ${best}개`}
   else{i.readOnly=false;$('pcode').readOnly=false;$('pcodeGo').textContent='불러오기';$('pcodeMsg').textContent=''}
   if(typeof updateStart==='function')updateStart()}
-function applyCode(code,best){setPcode(code,S.pair,best);$('resCodeV').textContent=code;$('resCode').hidden=false;showPhotoBox(code);$('photoMsg').textContent='사진 첨부는 선택(무료). 1~3위에 들면 단상 위에 우리 사진이 걸림. 부적절한 사진은 신고되면 내려감.';
-  try{localStorage.setItem('xmas-mine',JSON.stringify({code,pair:S.pair}))}catch(e){}}
+function applyCode(code,best,rid){setPcode(code,S.pair,best,rid);$('resCodeV').textContent=code;$('resCode').hidden=false;showPhotoBox(S.prid);$('photoMsg').textContent='사진 첨부는 선택(무료). 1~3위에 들면 단상 위에 우리 사진이 걸림. 부적절한 사진은 신고되면 내려감.';
+  try{localStorage.setItem('xmas-mine',JSON.stringify({code,rid:S.prid,pair:S.pair}))}catch(e){}}
 function prefillPcode(){if(S.pcode)return;let m=null;try{m=JSON.parse(localStorage.getItem('xmas-mine')||'null')}catch(e){}$('pcode').value=m&&m.code?m.code:''}
-async function fetchPair(code){try{if(FB.db)return (await FB.db.ref('xmas/ranking/'+code).once('value')).val();return localPairs()[code]||null}catch(e){return null}}
+async function fetchPair(code){try{if(FB.db){const r=await FB.call('lookupPair',{pcode:code});return r&&r.found?{pair:r.pair,score:r.best,rid:r.rid}:null}const v=localPairs()[code];return v?{...v,rid:code}:null}catch(e){return null}}
 $('pcodeGo').onclick=async()=>{
   if(S.pcode){setPcode(null);if(!S.solo)send({t:'pair',name:S.pair,pcode:null});return}
   const c=$('pcode').value.trim().toUpperCase();if(!/^[A-Z2-9]{6}$/.test(c)){$('pcodeMsg').textContent='페어 코드 6자리 다시 확인!';return}
   $('pcodeMsg').textContent='찾는 중…';const v=await fetchPair(c);
   if(!v){$('pcodeMsg').textContent='그런 페어 없음. 코드 다시 확인!';return}
-  setPcode(c,v.pair,v.score);if(!S.solo)send({t:'pair',name:v.pair,pcode:c,best:v.score})};
+  setPcode(c,v.pair,v.score,v.rid);if(!S.solo)send({t:'pair',name:v.pair,pcode:c,best:v.score,rid:v.rid})};
 $('resCodeCopy').onclick=async()=>{try{await navigator.clipboard.writeText(S.pcode||'');$('resCodeCopy').textContent='복사됨!'}catch(e){$('resCodeCopy').textContent='꾹 눌러 복사'}setTimeout(()=>{$('resCodeCopy').textContent='복사'},1500)};
 $('pairname').oninput=e=>{S.pair=e.target.value;if(!S.solo)send({t:'pair',name:S.pair});updateStart()};
 $('readyBtn').onclick=()=>{S.ready=!S.ready;sendMe();updateStart()};
 $('startBtn').onclick=()=>{if(!$('startBtn').disabled)send({t:'start',seed:Math.floor(Math.random()*1e9),t0:now()+5200})};
 $('cpy').onclick=async()=>{try{await navigator.clipboard.writeText(S.code);$('lbStatus').textContent='코드 복사 완료'}catch(e){$('lbStatus').textContent='코드 직접 알려 주기: '+S.code}};
-function leave(){if(S.random){clearWait();S.random=false}if(!S.solo&&S.code)Net.post({t:'bye',from:S.uid,id:S.uid+'-bye'+Date.now(),ts:Date.now()});Net.close();S.players={};G=null;show('home');loadHome()}
+function leave(){if(S.random){clearWait();S.random=false}if(!S.solo&&S.code)Net.post({t:'bye',from:S.uid,id:S.uid+'-bye'+Date.now(),ts:Date.now()});Net.release();Net.close();S.players={};G=null;show('home');loadHome()}
 $('lbBack').onclick=leave;$('toHome').onclick=leave;
-addEventListener('pagehide',()=>{if(!S.solo&&S.code)Net.post({t:'bye',from:S.uid,id:S.uid+'-bye',ts:Date.now()})});
+addEventListener('pagehide',()=>{if(!S.solo&&S.code){Net.post({t:'bye',from:S.uid,id:S.uid+'-bye',ts:Date.now()});Net.release()}});
 
 /* ---------- home ---------- */
 const newCode=()=>Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*24)]).join('');
-async function enter(code,host){$('startSheet').hidden=true;setPcode(null);prefillPcode();if(!S.random)clearWait();S.solo=false;S.host=host;S.code=code;S.role=null;S.ready=false;S.players={};$('pairname').value=S.pair;await Net.open(code);sendMe(!host);show('lobby');renderLobby()}
+async function enter(code,host){$('startSheet').hidden=true;setPcode(null);prefillPcode();if(!S.random)clearWait();S.solo=false;S.host=host;S.ready=false;S.players={};S.role=null;$('pairname').value=S.pair;
+  let r=await Net.open(code,host);
+  for(let n=0;host&&r==='taken'&&n<5&&!S.random;n++){code=newCode();r=await Net.open(code,true)}
+  if(r!=='ok'){$('startSheet').hidden=false;$('homeMsg').textContent=r==='full'?'그 방은 이미 두 명이 꽉 찼어.':r==='none'?'그런 방 없음. 코드 다시 확인!':'방을 못 열었음. 다시 눌러 줘.';show('home');return}
+  S.code=code;sendMe(!host);show('lobby');renderLobby()}
 $('mk').onclick=()=>{S.random=false;Stats.bump('rooms');enter(newCode(),true)};
 
 /* ---------- stats: xmas/stats (+ daily/YYYY-MM-DD) in Firebase ---------- */
@@ -952,7 +979,8 @@ function startGame(seed,t0){
 }
 function applyTie(i,r){let it=G.belt.find(b=>b.i===i);if(!it){it={i,p:pOf(i),x:420,st:'wait',r:null};G.belt.push(it)}if(G.next<=i)G.next=i+1;it.r=r;it.st='out';G.rib[i]=r;elfRig.act('tie',.4);BGM.sfx('tie')}
 function applyPick(i){if(G.gone.has(i))return;G.gone.add(i);G.pile=G.pile.filter(b=>b.i!==i);G.belt=G.belt.filter(b=>b.i!==i);G.rud.carry={i,p:pOf(i),r:G.rib[i]??null};BGM.sfx('pick')}
-function applyDrop(ev){G.rud.carry=null;const x=HX[ev.k]+36;
+function applyDrop(ev){const c=G.rud.carry,k=ev.k;if(!c||c.i!==ev.i||!(k>=0&&k<4))return;G.rud.carry=null;const x=HX[k]+36;
+  const okR=G.rib[c.i]===G.map[c.p];ev.ok=okR&&G.houses[k]===G.rib[c.i];ev.why=ev.ok?'':(!okR?'끈이 틀렸어!':'이 집이 아니야!');
   if(ev.ok){BGM.sfx('ok');G.score++;flo(x,960,'+1 배달 완료!','#4f9e45');rudRig.act('cheer',.55);elfRig.act('cheer',.55)}
   else{BGM.sfx('bad');G.pen+=3;flo(x,960,'-3초 '+(ev.why||''),'#c8423b',1);rudRig.act('oops',.6)}}
 const flo=(x,y,txt,col,puff)=>G.floats.push({x,y,txt,col,puff,t:0});
@@ -986,7 +1014,7 @@ function rudStep(dt,running){
     else if(G.tgt)G.tgt=null;
     r.moving=!!m;
     if(!r.carry&&G.pile.length&&Math.hypot(r.x-880,r.y-660)<120)send({t:'pick',i:G.pile[G.pile.length-1].i});
-    if(r.carry)for(let k=0;k<4;k++)if(Math.hypot(r.x-(HX[k]+36),r.y-1200)<90){const c=r.carry,okR=c.r===G.map[c.p],ok=okR&&G.houses[k]===c.r;send({t:'drop',i:c.i,k,ok,why:ok?'':(!okR?'끈이 틀렸어!':'이 집이 아니야!')});break}
+    if(r.carry)for(let k=0;k<4;k++)if(Math.hypot(r.x-(HX[k]+36),r.y-1200)<90){send({t:'drop',i:r.carry.i,k});break}
     const now=performance.now();if(!S.solo&&now-G.lastPos>70){G.lastPos=now;Net.pos({t:'pos',x:Math.round(r.x),y:Math.round(r.y),f:r.face?1:0,from:S.uid})}
   }else{const px=r.x,py=r.y,k=Math.min(1,dt*12);r.x+=(r.dx-r.x)*k;r.y+=(r.dy-r.y)*k;r.moving=Math.hypot(r.x-px,r.y-py)>dt*60}
 }
@@ -1032,10 +1060,22 @@ function endGame(){if(!G||G.shown)return;G.shown=true;
   resPair.set(ec,rc);show('result');
   const entry={pair:S.pair.trim()||'이름 없는 페어',elf:ec.name||'?',rud:rc.name||'?',score:G.score,ts:Date.now()};
   S.last={...entry,pen:G.pen};
-  S.last.key=S.pcode||null;
-  const nw=$('resNew');nw.hidden=!!S.pcode&&entry.score<=(S.pbest||0);nw.textContent=S.pcode?'기록 경신!':'첫 기록!';
-  $('resCode').hidden=true;$('photoBox').hidden=true;$('rankLive').innerHTML='<li class="gap">순위 계산 중…</li>';
-  if(S.host||S.solo)Rank.save(entry,S.pcode).then(r=>{if(r){S.last.key=r.code;applyCode(r.code,r.best);if(!S.solo)send({t:'ranked',ts:entry.ts,code:r.code,best:r.best})}liveRank()});else setTimeout(liveRank,2500);
+  S.last.key=null;const nw=$('resNew');nw.hidden=true;
+  $('resCode').hidden=true;$('photoBox').hidden=true;$('rankLive').innerHTML='<li class="gap">'+(S.solo?'혼자 연습 기록은 랭킹에 안 올라감. 둘이 하면 올라감!':'서버가 기록 확인하는 중…')+'</li>';
+  if(S.solo)return;
+  if(!FB.db){if(S.host)Rank.save(entry,S.pcode).then(r=>{if(r){const v={pcode:r.code,rid:r.code,best:r.best,score:entry.score,isBest:r.best===entry.score};applyServer(v);send({t:'ranked',r:v})}});return}
+  if(S.host)submitRound(entry,0);
+}
+async function submitRound(entry,tries){
+  try{const r=await FB.call('submitScore',{code:S.code,pcode:S.pcode||'',pair:entry.pair,elf:entry.elf,rud:entry.rud});applyServer(r);send({t:'ranked',r})}
+  catch(e){const c=String(e&&(e.code||'')),m=String(e&&e.message||'');
+    if(/too-early|aborted/.test(m+c)&&tries<4){setTimeout(()=>submitRound(entry,tries+1),1500);return}
+    $('rankLive').innerHTML='<li class="gap">랭킹 저장 실패: '+esc(/not-found|internal|unavailable/.test(c)?'서버 기능 연결 안 됨':m.slice(0,40))+'</li>'}
+}
+function applyServer(r){if(!r||!S.last)return;S.last.key=r.rid;
+  if(typeof r.score==='number'){$('resScore').textContent=r.score+'개'}
+  const nw=$('resNew');nw.hidden=!r.isBest;nw.textContent=r.first?'첫 기록!':'기록 경신!';
+  applyCode(r.pcode,r.best,r.rid);liveRank();
 }
 function backToLobby(){G=null;S.ready=false;show('lobby');renderLobby();sendMe()}
 $('again').onclick=()=>{Stats.bump('replays');if(S.solo)backToLobby();else send({t:'again'})};
@@ -1167,10 +1207,10 @@ requestAnimationFrame(frame);
 
 /* ---------- pair photos: optional, free, small (240px jpeg) and kept apart from the ranking list ---------- */
 const JPG_RE=/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
-async function getPhoto(code){try{if(!code||code.length!==6)return null;let p,rep=0;
-  if(FB.db){p=(await FB.db.ref('xmas/photos/'+code).once('value')).val();if(p)rep=(await FB.db.ref('xmas/reports/'+code+'/'+p.ts).once('value')).val()||0}
-  else{p=JSON.parse(localStorage.getItem('xmas-photos')||'{}')[code]||null}
-  return p&&JPG_RE.test(p.img||'')&&rep<3?p:null}catch(e){return null}}
+async function getPhoto(rid){try{if(!rid)return null;let p;
+  if(FB.db)p=(await FB.db.ref('xmas/photos/'+rid).once('value')).val();
+  else p=JSON.parse(localStorage.getItem('xmas-photos')||'{}')[rid]||null;
+  return p&&!p.hidden&&JPG_RE.test(p.img||'')?p:null}catch(e){return null}}
 async function loadPhotos(top){const got={};await Promise.all(top.map(async e=>{if(e&&e.key){const p=await getPhoto(e.key);if(p)got[e.key]=p}}));
   const same=JSON.stringify(Object.keys(got).map(k=>k+got[k].ts))===JSON.stringify(Object.keys(PHOTOS).map(k=>k+PHOTOS[k].ts));PHOTOS=got;if(!same)podiumSVG(top)}
 function loadPic(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();
@@ -1184,7 +1224,7 @@ async function squash(file){let src;
   try{const im=src.im,w=src.w,h=src.h,m=Math.min(w,h),N=240;
   const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,N,N);x.drawImage(im,(w-m)/2,(h-m)/2,m,m,0,0,N,N);
   let q=.75,d=c.toDataURL('image/jpeg',q);while(d.length>45000&&q>.35){q-=.1;d=c.toDataURL('image/jpeg',q)}return d}finally{src.done()}}
-async function putPhoto(code,img){if(FB.db){if(img)await FB.db.ref('xmas/photos/'+code).set({img,ts:now()});else await FB.db.ref('xmas/photos/'+code).remove();return}
+async function putPhoto(code,img){if(FB.db){await FB.call('setPhoto',{pcode:code,img:img||null});return}
   const m=JSON.parse(localStorage.getItem('xmas-photos')||'{}');if(img)m[code]={img,ts:Date.now()};else delete m[code];localStorage.setItem('xmas-photos',JSON.stringify(m))}
 async function showPhotoBox(code){$('photoBox').hidden=false;const p=await getPhoto(code);$('photoBtn').textContent=p?'페어 사진 바꾸기':'단상에 페어 사진 올리기';$('photoDel').hidden=!p}
 $('photoBtn').onclick=()=>$('photoFile').click();
@@ -1192,17 +1232,17 @@ $('photoFile').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.ta
   const msg=$('photoMsg');msg.textContent='사진 줄이는 중…';$('photoBtn').disabled=true;
   let d;try{d=await squash(f)}catch(err){msg.textContent='이 사진은 못 읽었음. 다른 사진으로 해 줘. ('+String(err&&(err.name||err.message)||'').slice(0,40)+')';$('photoBtn').disabled=false;return}
   try{await Promise.race([putPhoto(S.pcode,d),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),12000))]);
-    msg.textContent=`올라감! (${Math.round(d.length*3/4/1024)}KB) 1~3위 안이면 단상에 바로 걸림.`;showPhotoBox(S.pcode)}
+    msg.textContent=`올라감! (${Math.round(d.length*3/4/1024)}KB) 1~3위 안이면 단상에 바로 걸림.`;showPhotoBox(S.prid||S.pcode)}
   catch(err){const c=String(err&&(err.code||err.message)||'');msg.textContent=(/permission|denied/i.test(c)?'서버가 사진을 막았음.':/timeout/.test(c)?'사진 올리다 끊겼음. 잠깐 뒤에 다시.':'사진 저장 실패.')+' ('+c.slice(0,60)+')'}
   $('photoBtn').disabled=false};
-$('photoDel').onclick=async()=>{if(!S.pcode)return;try{await putPhoto(S.pcode,null);$('photoMsg').textContent='사진 내렸음.';showPhotoBox(S.pcode)}catch(e){}};
+$('photoDel').onclick=async()=>{if(!S.pcode)return;try{await putPhoto(S.pcode,null);$('photoMsg').textContent='사진 내렸음.';showPhotoBox(S.prid||S.pcode)}catch(e){}};
 $('podium').addEventListener('click',e=>{const g=e.target.closest('.pph');if(!g)return;let top=[];try{top=JSON.parse($('podium').dataset.top||'[]')}catch(err){}
   const t=top[+g.dataset.k];const p=t&&PHOTOS[t.key];if(!p)return;
   $('photoTitle').textContent=`${+g.dataset.k+1}위 · ${t.pair}`;$('photoBig').src=p.img;$('photoSheet').dataset.key=t.key;$('photoSheet').dataset.ts=p.ts;
   let done={};try{done=JSON.parse(localStorage.getItem('xmas-reported')||'{}')}catch(err){}
   const k=t.key+'/'+p.ts;$('photoReport').disabled=!!done[k];$('photoRepMsg').textContent=done[k]?'이미 신고했음.':'';openSheet('photoSheet')});
 $('photoReport').onclick=async()=>{const sh=$('photoSheet'),k=sh.dataset.key+'/'+sh.dataset.ts;$('photoReport').disabled=true;
-  try{if(FB.db)await FB.db.ref('xmas/reports/'+k).transaction(v=>(v||0)+1);
+  try{if(FB.db)await FB.call('reportPhoto',{rid:sh.dataset.key});
     const d=JSON.parse(localStorage.getItem('xmas-reported')||'{}');d[k]=1;localStorage.setItem('xmas-reported',JSON.stringify(d));$('photoRepMsg').textContent='신고 접수! 여러 명이 신고하면 자동으로 내려감.'}
   catch(e){$('photoReport').disabled=false;$('photoRepMsg').textContent='신고 실패. 잠깐 뒤에 다시.'}};
 $('photoClose').onclick=()=>{$('photoSheet').hidden=true};
@@ -1213,6 +1253,13 @@ function openDonate(){const ok=/^https:\/\//.test(DONATE_URL);$('donateGo').hidd
 $('donateRes').onclick=openDonate;
 $('donateClose').onclick=()=>{$('donateSheet').hidden=true};
 $('donateSheet').onclick=e=>{if(e.target.id==='donateSheet')$('donateSheet').hidden=true};
+
+/* ---------- live clock (server time, Korea) — for "I was #1 at this moment" screenshots ---------- */
+const KST=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+function tickClock(){const parts=Object.fromEntries(KST.formatToParts(new Date(now())).map(p=>[p.type,p.value]));
+  const t=`${parts.month}.${parts.day} ${parts.hour}:${parts.minute}:${parts.second}`,tag=FB.ok?'서버':'';
+  $('clockT').innerHTML=esc(t)+(tag?`<small>${tag}</small>`:'');$('gclock').textContent=t+(tag?' (서버 시각)':'')}
+tickClock();setInterval(tickClock,1000);
 FB.init().catch(()=>{}).finally(()=>loadHome());
 }
 /* ---------- pencil outlines: every box gets a wobbly, slightly overshooting pencil line ---------- */

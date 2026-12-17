@@ -350,6 +350,12 @@ button:focus-visible,input:focus-visible{outline:3px dashed var(--blue);outline-
 .photoprev{display:block;width:84px;height:84px;object-fit:cover;margin:8px auto 2px;background:#fff;border:5px solid #fff;outline:2.5px solid var(--ink);transform:rotate(-2deg)}
 .bootbar i,.loadbar i{border-radius:999px}
 #game{touch-action:manipulation;-webkit-touch-callout:none}
+#solo.btn{justify-self:center;margin-top:22px;font-size:14px;padding:2px 12px;background:transparent;box-shadow:none;opacity:.7}
+/* loading bars: the stripes live in the bar's own background so they run under the pencil border and fill it edge to edge */
+.loadbar,.bootbar{padding:0}.loadbar i,.bootbar i{display:none}
+.pen.loadbar,.pen.bootbar{background-clip:border-box!important}
+.loadbar{background:repeating-linear-gradient(-45deg,#ff3b2f 0 10px,#fff 10px 16px,#14b545 16px 26px,#fff 26px 32px) 0 0/var(--w,0%) 100% no-repeat,#fff}
+.bootbar{background:repeating-linear-gradient(-45deg,#e4574a 0 10px,#fff 10px 20px) 0 0/var(--w,8%) 100% no-repeat,#fffaf0}
 </style>
 </head>
 <body>
@@ -539,7 +545,7 @@ const ANIMALS=[['bear','곰'],['rabbit','토끼'],['cat','고양이'],['dog','�
 const EYES=['round','sleepy','glare','happy','dot'],MOUTHS=['w','smile','flat','open','pout'];
 const SW=['#f4eee4','#e9d3b0','#c99a6e','#c98b5a','#e0813f','#a7aeb6','#5f6670','#f1c7c3','#3a3330'];
 const RIB=[{c:'#ff3b2f',n:'빨강'},{c:'#14b545',n:'초록'},{c:'#1f6bff',n:'파랑'},{c:'#ffd400',n:'노랑'}];
-const DUR=90,PILE_MAX=5,SPD=470,BOOST_AT=7,HX=[130,375,625,870];
+const DUR=90,PILE_MAX=5,SPD=470,BOOST_AT=6,HX=[130,375,625,870];
 /* ---------- hand-drawn character parts (1000×1500 canvas, stored at 500×750) ----------
    each category: k (key), n (label), color (true = picked with the colour picker), opts: [{id,n,line,fill?}]
    line = drawn as is · fill = white/grey layer tinted with the picked colour, drawn under the line */
@@ -1086,7 +1092,7 @@ function startGame(seed,t0){
   Stats.bump('players');if(S.host||S.solo)Stats.bump('games');
   const R=mulberry(seed);const sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
   G={seed,t0,map:sh([0,1,2,3]),houses:sh([0,1,2,3]),belt:[],pile:[],next:0,rib:{},gone:new Set(),score:0,pen:0,streak:0,boostUntil:0,rud:{x:640,y:780,dx:640,dy:780,carry:null,face:false,moving:false},tgt:null,floats:[],bub:{},over:false,shown:false,dash:0,lastPos:0,clock:0};
-  setBg(G.houses,G.map);
+  setBg(G.houses,G.map);S.errs=[];
   const ec=charOf('elf')||DEF.elf,rc=charOf('rudolph')||DEF.rudolph;
   homePair.set(ec,rc);elfRig.set(ec,'elf');rudRig.set(rc,'rudolph');elfRig.place(125,430,.8);
   $('ctlElf').hidden=!myElf();$('ctlRud').hidden=!myRud();$('chatBox').hidden=S.solo;
@@ -1112,7 +1118,7 @@ function beltStep(dt){
   const pend=G.belt.filter(b=>b.st!=='out');
   while(pend.length<2){const it={i:G.next,p:pOf(G.next),x:250,st:'in',r:null};G.next++;G.belt.push(it);pend.push(it)}
   pend.sort((a,b)=>a.i-b.i).forEach((it,k)=>{const tx=k?318:420;it.x=it.x<tx?Math.min(tx,it.x+760*dt):Math.max(tx,it.x-760*dt);it.st=(!k&&Math.abs(it.x-tx)<1)?'wait':'in'});
-  for(const it of G.belt)if(it.st==='out'){it.x+=980*dt;if(it.x>=500){it.done=1;if(!G.gone.has(it.i))G.pile.push({i:it.i,p:it.p,r:it.r,y:321})}}
+  for(const it of G.belt)if(it.st==='out'){it.x+=980*dt;if(it.x>=900){it.done=1;if(!G.gone.has(it.i))G.pile.push({i:it.i,p:it.p,r:it.r,y:321})}}
   G.belt=G.belt.filter(b=>!b.done);
   G.pile.forEach((it,k)=>{const ty=607-k*50;if(it.y<ty)it.y=Math.min(ty,it.y+1300*dt)});
   G.dash=(G.dash-dt*140)%36;$('bDash').setAttribute('stroke-dashoffset',G.dash.toFixed(1));
@@ -1140,7 +1146,7 @@ function rudStep(dt,running){
 }
 function drawDyn(){
   let s='';
-  for(const it of G.belt)s+=gift(it.p,it.r,it.x,321);
+  for(const it of G.belt)if(!(it.st==='out'&&it.x>500))s+=gift(it.p,it.r,it.x,321);
   const w=G.belt.find(b=>b.st==='wait');
   if(w&&myElf()&&!G.over){const yy=268+Math.sin(G.clock*7)*5;s+=`<path d="M${w.x-13} ${yy} L${w.x+13} ${yy} L${w.x} ${yy+17} Z" fill="#c8423b" stroke="${D}" stroke-width="3" stroke-linejoin="round"/>`}
   for(const it of G.pile)s+=gift(it.p,it.r,500,it.y);
@@ -1177,10 +1183,10 @@ function gameUpdate(dt){
 }
 function endGame(){if(!G||G.shown)return;G.shown=true;
   const ec=charOf('elf')||DEF.elf,rc=charOf('rudolph')||DEF.rudolph;
-  $('resScore').textContent=G.score+'개';$('resPairName').textContent=`${S.pair.trim()||'이름 없는 페어'} · 실수로 날린 시간 ${G.pen}초`;
+  $('resScore').textContent=G.score+'개';$('resPairName').textContent=`${S.pair.trim()||'이름 없는 페어'} · 실수로 날린 시간 ${G.pen}초`+errNote();
   resPair.set(ec,rc);show('result');
   const entry={pair:S.pair.trim()||'이름 없는 페어',elf:ec.name||'?',rud:rc.name||'?',score:G.score,ts:Date.now()};
-  S.last={...entry,pen:G.pen};
+  S.last={...entry,pen:G.pen};try{localStorage.setItem('xmas-lastrun',JSON.stringify({pair:entry.pair,local:G.score,pen:G.pen,ts:Date.now()}))}catch(e){}
   S.last.key=null;const nw=$('resNew');nw.hidden=true;
   $('resCode').hidden=true;$('photoBox').hidden=true;$('rankLive').innerHTML='<li class="gap">'+(S.solo?'혼자 연습 기록은 랭킹에 안 올라감. 둘이 하면 올라감!':'서버가 기록 확인하는 중…')+'</li>';
   if(S.solo)return;
@@ -1195,7 +1201,9 @@ async function submitRound(entry,tries){
     $('rankLive').innerHTML='<li class="gap">랭킹 저장 실패: '+esc(/not-found|internal|unavailable/.test(c)?'서버 기능 연결 안 됨':m.slice(0,40))+'</li>'}
 }
 function applyServer(r){if(!r||!S.last)return;S.last.key=r.rid;
-  if(typeof r.score==='number'){$('resScore').textContent=r.score+'개'}
+  if(typeof r.score==='number'){const lc=S.last.score|0,bad=r.score<lc;$('resScore').textContent=(bad?lc:r.score)+'개';
+    $('resPairName').textContent=`${S.last.pair} · 실수로 날린 시간 ${S.last.pen}초`+(bad?` · 서버 집계 ${r.score}개와 달라서 내 화면 기준으로 표시`:'')+errNote();
+    try{localStorage.setItem('xmas-lastrun',JSON.stringify({pair:S.last.pair,local:lc,server:r.score,ts:Date.now()}))}catch(e){}}
   const nw=$('resNew');nw.hidden=!r.isBest;nw.textContent=r.first?'첫 기록!':'기록 경신!';
   applyCode(r.pcode,r.best,r.rid);liveRank();
 }
@@ -1334,7 +1342,7 @@ let guideI=0;
 const guidePages=()=>{const pc=isPC();return [
  {t:'한 팀으로 협동!',vb:'0 0 1000 540',h:`<ul><li><b>산타 요정</b>이 선물을 포장하면, <b>루돌프</b>가 배달함.</li><li>제한시간 <b>90초</b>. 배달을 제일 많이 한 조가 <b>랭킹 위</b>로!</li><li>끈이나 집을 틀리면 <b>-3초</b>.</li></ul>`},
  {t:'산타 요정',vb:'0 140 520 400',h:`<ul><li><b>빨간 화살표</b> 선물의 포장지 무늬를 보고, 위쪽 짝꿍표에서 <b>맞는 끈 색</b>을 찾아 묶기.</li><li>${pc?'끈 묶기: 키보드 <b>1~4</b> (끈 버튼 클릭도 됨)':'끈 묶기: 끈 버튼을 <b>톡</b>'}</li><li>선물 더미가 <b>5개 꽉 차면</b> 멈춤! 이때 <b>재촉하기</b> 버튼으로 루돌프를 불러내기.</li></ul>`},
- {t:'루돌프',vb:'480 140 520 400',h:`<ul><li>선물 더미 가까이 가면 맨 위 선물이 <b>자동</b>으로 들림.</li><li>끈이 잘못 묶인 선물은 왼쪽 <b>쓰레기통</b>으로 가져가면 버려짐. <b>실수 없이 7개</b> 연속 배달하면 <b>부스터</b> 5초(속도 +50%). 실수하면 연속 기록이 0으로.</li><li>끈 색과 <b>지붕 색이 같은 집</b> 문 앞까지 가면 배달 끝. (집 순서는 판마다 섞임)</li><li>${pc?'이동: 마을 <b>클릭</b> · 방향키/WASD · 화면을 <b>누른 채로 드래그</b>':'이동: 마을을 <b>톡</b> · 화면을 <b>누른 채로 드래그</b>하면 졸졸 따라옴'}</li></ul>`}]};
+ {t:'루돌프',vb:'480 140 520 400',h:`<ul><li>선물 더미 가까이 가면 맨 위 선물이 <b>자동</b>으로 들림.</li><li>끈이 잘못 묶인 선물은 왼쪽 <b>쓰레기통</b>으로 가져가면 버려짐. <b>실수 없이 6개</b> 연속 배달하면 <b>부스터</b> 5초(속도 +50%). 실수하면 연속 기록이 0으로.</li><li>끈 색과 <b>지붕 색이 같은 집</b> 문 앞까지 가면 배달 끝. (집 순서는 판마다 섞임)</li><li>${pc?'이동: 마을 <b>클릭</b> · 방향키/WASD · 화면을 <b>누른 채로 드래그</b>':'이동: 마을을 <b>톡</b> · 화면을 <b>누른 채로 드래그</b>하면 졸졸 따라옴'}</li></ul>`}]};
 function renderGuide(){const P=guidePages(),p=P[guideI];
   $('guideSub').textContent=`게임 방법 ${guideI+1}/${P.length}`;$('guideSvg').setAttribute('viewBox',p.vb);{const gb=$('guideSvg').querySelector('.gbub');if(gb)gb.style.display=guideI?'none':''}$('guideBody').innerHTML=`<h3>${p.t}</h3>`+p.h;
   $('guidePrev').disabled=guideI===0;$('guideNext').textContent=guideI===P.length-1?'알겠음':'다음';
@@ -1392,7 +1400,7 @@ function swapRef(o,n){document.querySelectorAll('image').forEach(im=>{if(im.getA
 /* ---------- loop ---------- */
 let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
-  try{if(S.screen==='game'&&G)gameUpdate(dt);for(const r of RIGS)if(r.vis())r.update(dt)}catch(err){console.error(err)}
+  try{if(S.screen==='game'&&G)gameUpdate(dt);for(const r of RIGS)if(r.vis())r.update(dt)}catch(err){console.error(err);logErr(err)}
   requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 
@@ -1459,9 +1467,13 @@ tickClock();setInterval(tickClock,1000);
     setTimeout(()=>{const b=$('boot');b.classList.add('out');setTimeout(()=>b.remove(),500)},Math.max(250,700-(performance.now()-t0)))};
   const font=(document.fonts&&document.fonts.load)?document.fonts.load('20px "MinGyeong"','선물공장').catch(()=>{}):Promise.resolve();
   Promise.all([font,FB.init().catch(()=>{}).finally(()=>loadHome())]).then(finish,finish);setTimeout(finish,8000)}
+['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>{if(S.screen==='game')e.preventDefault()},{passive:false}));
+['loadFill','bootFill'].forEach(id=>{const i=$(id);if(i)new MutationObserver(()=>i.parentNode.style.setProperty('--w',i.style.width||'0%')).observe(i,{attributes:true,attributeFilter:['style']})});
+const logErr=e=>{try{const a=S.errs=S.errs||[],m=String(e&&(e.message||e)).slice(0,60);if(a[a.length-1]!==m&&a.length<20)a.push(m)}catch(_){}};
+addEventListener('error',e=>logErr(e.error||e.message));addEventListener('unhandledrejection',e=>logErr(e.reason));
+const errNote=()=>S.errs&&S.errs.length?` · 오류 ${S.errs.length}건: ${S.errs[S.errs.length-1]}`:'';
 }
 /* ---------- pencil outlines: every box gets a wobbly, slightly overshooting pencil line ---------- */
-['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>{if(S.screen==='game')e.preventDefault()},{passive:false}));
 const PEN_SEL='.bootbar,.btn,.scene,.stage,.scenebox,.panel,.ctl,.hud>div,.rank li,.rcard,.role,.quick button,input[type=text],.tag,.sheet,.mycard,.myrow,.ranklive li:not(.gap),.loadcard,.loadbar,.loadpic svg,.rescard,.code b,.key,.demo,.mute,.hownum button,.guidepic,.howtabs button,#shotImg';
 const PEN=new WeakMap();let penN=0;
 const penRO=new ResizeObserver(es=>{for(const e of es)penDraw(e.target)});

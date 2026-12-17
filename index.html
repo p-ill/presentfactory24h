@@ -294,7 +294,7 @@ h1.neon .n1{animation:neonHum 9s infinite}
 button:focus-visible,input:focus-visible{outline:3px dashed var(--blue);outline-offset:3px}
 @media all{
 .herogrid,.main,.pairbox,.resgrid{grid-template-columns:minmax(0,1fr)}
-.stage{position:relative;top:0;max-height:52svh}
+.stage{position:sticky;top:6px;z-index:20;max-height:34svh;width:100%}
 .gwrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"hud" "scene" "side";grid-template-rows:auto;height:auto;padding:8px max(8px,env(safe-area-inset-left,0px))}
 .scenebox{width:min(100%,calc((100svh - 250px)*.8));min-width:min(100%,300px);height:auto;max-width:none;justify-self:center}
 /* the round fits one phone screen: the page itself never scrolls or bounces, only the side panel may */

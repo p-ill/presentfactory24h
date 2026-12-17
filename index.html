@@ -30,7 +30,7 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
 .boottxt{margin:0;font:22px "MinGyeong",system-ui,sans-serif;text-shadow:0 2px 0 rgba(45,42,38,.45)}
 .bootdots i{font-style:normal;animation:bootDot 1.2s infinite}.bootdots i:nth-child(2){animation-delay:.2s}.bootdots i:nth-child(3){animation-delay:.4s}
 @keyframes bootDot{0%,60%,100%{opacity:.2}30%{opacity:1}}
-.bootbar{box-sizing:border-box;padding:3px;width:min(220px,60vw);height:20px;border:3px solid #2d2a26;border-radius:999px;background:#fffaf0;overflow:hidden}
+.bootbar{box-sizing:border-box;padding:1.5px;width:min(220px,60vw);height:19px;border:3px solid #2d2a26;border-radius:999px;background:#fffaf0;overflow:hidden}
 .bootbar i{display:block;height:100%;width:8%;background:repeating-linear-gradient(-45deg,#e4574a 0 10px,#fff 10px 20px);transition:width .4s ease}
 @media (prefers-reduced-motion:reduce){.bootgift,.bootdots i{animation:none}}
 body{position:relative;margin:0;min-height:100svh;color:var(--ink);font:17px/1.55 "MinGyeong",system-ui,sans-serif;overflow-x:clip;background:transparent}
@@ -253,7 +253,7 @@ h1.neon .n1{animation:neonHum 9s infinite}
 .loadcard h2{margin:2px 0 10px}
 .loadpic svg{display:block;width:100%;height:auto;border:2px solid var(--line);border-radius:16px;background:#fff}
 .loadtxt{font-size:19px;line-height:1.6;margin:14px 0}
-.loadbar{box-sizing:border-box;padding:3px;height:24px;border:2.5px solid var(--ink);border-radius:999px;background:#fff;overflow:hidden}
+.loadbar{box-sizing:border-box;padding:1.5px;height:22px;border:2.5px solid var(--ink);border-radius:999px;background:#fff;overflow:hidden}
 .loadbar i{display:block;height:100%;width:0;background:repeating-linear-gradient(-45deg,#ff3b2f 0 10px,#fff 10px 16px,#14b545 16px 26px,#fff 26px 32px);transition:width .25s}
 .loadpct{margin:6px 0 0;font-size:15px;color:var(--soft)}
 .rescard{background:#fffdf8;border:2.5px solid var(--ink);border-radius:22px 16px 24px 18px;box-shadow:0 5px 0 var(--ink);padding:18px 14px 12px;text-align:center;margin-top:6px}
@@ -349,6 +349,7 @@ button:focus-visible,input:focus-visible{outline:3px dashed var(--blue);outline-
 #ctlRud{display:none!important}.boost{position:absolute;right:2%;top:35.5%;z-index:4;pointer-events:none;font:400 clamp(16px,3.8vw,24px) "MinGyeong";background:#ffb43a;color:var(--ink);border:2.5px solid var(--ink);border-radius:999px;padding:3px 14px;white-space:nowrap;animation:huff .5s ease-in-out infinite}
 .photoprev{display:block;width:84px;height:84px;object-fit:cover;margin:8px auto 2px;background:#fff;border:5px solid #fff;outline:2.5px solid var(--ink);transform:rotate(-2deg)}
 .bootbar i,.loadbar i{border-radius:999px}
+#game{touch-action:manipulation;-webkit-touch-callout:none}
 </style>
 </head>
 <body>
@@ -682,7 +683,7 @@ function bgD(houses,map){RS=77;let s='';
   for(let i=0;i<7;i++){const x=rr()*1000,y=480+rr()*480;s+=fill(ell(x,y,30+rr()*50,8+rr()*6,12),'#9fd2f0',{gap:7,w:4,base:.2})}
   [[95,930,.8],[250,840,.75],[700,690,.7]].forEach(([x,y,k])=>s+=treeD(x,y,k));
   s+=shp([[62,620],[128,620],[120,700],[70,700]],'#9aa7b0',CK,5)+ln([[82,632],[86,690]],'#6f7c85',5)+ln([[95,632],[95,690]],'#6f7c85',5)+ln([[108,632],[104,690]],'#6f7c85',5)+shp(rect(52,600,86,20),'#7d8a93',CK,5)+shp(rect(82,588,26,12),'#7d8a93',CK,4);
-  s+=shp(rect(828,636,104,16),'#b5651d',CK,4);
+  s+=shp(rect(448,636,104,16),'#b5651d',CK,4);
   houses.forEach((r,k)=>s+=houseD(HX[k],r,k));
   s+=shp(rect(230,350,775,72),'#a9b4bd')+Array.from({length:12},(_,i)=>shp(ell(262+i*66,408,8,8,8),'#8a9096',CK,3)).join('');
   s+=ln([[0,430],[1000,430]],CK,6);
@@ -1460,7 +1461,8 @@ tickClock();setInterval(tickClock,1000);
   Promise.all([font,FB.init().catch(()=>{}).finally(()=>loadHome())]).then(finish,finish);setTimeout(finish,8000)}
 }
 /* ---------- pencil outlines: every box gets a wobbly, slightly overshooting pencil line ---------- */
-const PEN_SEL='.btn,.scene,.stage,.scenebox,.panel,.ctl,.hud>div,.rank li,.rcard,.role,.quick button,input[type=text],.tag,.sheet,.mycard,.myrow,.ranklive li:not(.gap),.loadcard,.loadbar,.loadpic svg,.rescard,.code b,.key,.demo,.mute,.hownum button,.guidepic,.howtabs button,#shotImg';
+['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>{if(S.screen==='game')e.preventDefault()},{passive:false}));
+const PEN_SEL='.bootbar,.btn,.scene,.stage,.scenebox,.panel,.ctl,.hud>div,.rank li,.rcard,.role,.quick button,input[type=text],.tag,.sheet,.mycard,.myrow,.ranklive li:not(.gap),.loadcard,.loadbar,.loadpic svg,.rescard,.code b,.key,.demo,.mute,.hownum button,.guidepic,.howtabs button,#shotImg';
 const PEN=new WeakMap();let penN=0;
 const penRO=new ResizeObserver(es=>{for(const e of es)penDraw(e.target)});
 function penAdd(el){if(PEN.has(el))return;PEN.set(el,{s:(++penN*48271)%2147483647});el.classList.add('pen');penRO.observe(el)}

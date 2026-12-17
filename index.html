@@ -782,9 +782,9 @@ function podiumSVG(top){
     if(e)s+=`<text x="${x}" y="424" text-anchor="middle" font-family="MinGyeong" font-size="20" fill="#5f574f">${Number(e.score)||0}개</text>`}
   $('podium').innerHTML=s;$('podium').dataset.top=JSON.stringify(top.map(e=>e?{key:e.key||'',pair:e.pair}:null))}
 async function loadHome(){
-  let a=await fullList();const ex=!a.length;const shown=ex?SAMPLE:a;
+  let a=await fullList();const ex=!a.length;const shown=a;
   podiumSVG(shown.slice(0,3));loadPhotos(shown.slice(0,3));
-  $('rankCount').textContent=ex?'아직 기록 없음 · 예시 순위':`지금까지 ${a.length}팀 배달 완료`;
+  $('rankCount').textContent=ex?'아직 기록 없음 · 첫 1등 자리 비어 있음':`지금까지 ${a.length}팀 배달 완료`;
   let mine=null;try{mine=JSON.parse(localStorage.getItem('xmas-mine')||'null')}catch(e){}
   const row=$('myRow');
   if(!mine){row.className='myrow empty';row.textContent='아직 우리 기록 없음. 한 판 하고 이름 올리기!';return}
@@ -811,7 +811,7 @@ const openSheet=id=>{$(id).hidden=false;const c=$(id).querySelector('.x');if(c)c
 $('startMain').onclick=()=>openSheet('startSheet');
 $('startClose').onclick=()=>{$('startSheet').hidden=true};
 $('startSheet').onclick=e=>{if(e.target.id==='startSheet')$('startSheet').hidden=true};
-$('openRank').onclick=async()=>{$('rankAll').innerHTML='<li class="gap">불러오는 중…</li>';openSheet('rankSheet');let a=await fullList(100);const ex=!a.length;if(ex)a=SAMPLE;let mine=null;try{mine=JSON.parse(localStorage.getItem('xmas-mine')||'null')}catch(e){}
+$('openRank').onclick=async()=>{$('rankAll').innerHTML='<li class="gap">불러오는 중…</li>';openSheet('rankSheet');let a=await fullList(100);const ex=!a.length;if(ex){$('rankAll').innerHTML='<li class="gap">아직 아무도 배달 안 함. 1등 자리 비어 있음!</li>';return}let mine=null;try{mine=JSON.parse(localStorage.getItem('xmas-mine')||'null')}catch(e){}
   $('rankAll').innerHTML=a.slice(0,100).map((e,k)=>rowHTML(e,k,isMine(e,mine))).join('')};
 $('rankClose').onclick=()=>{$('rankSheet').hidden=true};
 $('rankSheet').onclick=e=>{if(e.target.id==='rankSheet')$('rankSheet').hidden=true};
@@ -1086,6 +1086,7 @@ function endGame(){if(!G||G.shown)return;G.shown=true;
   if(S.solo)return;
   if(!FB.db){if(S.host)Rank.save(entry,S.pcode).then(r=>{if(r){const v={pcode:r.code,rid:r.code,best:r.best,score:entry.score,isBest:r.best===entry.score};applyServer(v);send({t:'ranked',r:v})}});return}
   if(S.host)submitRound(entry,0);
+  else setTimeout(()=>{if(S.last&&!S.last.key&&S.screen==='result')submitRound(entry,0)},7000);  // host left? the guest sends it (server keeps one result per round)
 }
 async function submitRound(entry,tries){
   try{const r=await FB.call('submitScore',{code:S.code,pcode:S.pcode||'',pair:entry.pair,elf:entry.elf,rud:entry.rud});applyServer(r);send({t:'ranked',r})}

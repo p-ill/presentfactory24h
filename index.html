@@ -30,7 +30,7 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
 .boottxt{margin:0;font:22px "MinGyeong",system-ui,sans-serif;text-shadow:0 2px 0 rgba(45,42,38,.45)}
 .bootdots i{font-style:normal;animation:bootDot 1.2s infinite}.bootdots i:nth-child(2){animation-delay:.2s}.bootdots i:nth-child(3){animation-delay:.4s}
 @keyframes bootDot{0%,60%,100%{opacity:.2}30%{opacity:1}}
-.bootbar{width:min(220px,60vw);height:14px;border:3px solid #2d2a26;border-radius:999px;background:#fffaf0;overflow:hidden}
+.bootbar{box-sizing:border-box;padding:3px;width:min(220px,60vw);height:20px;border:3px solid #2d2a26;border-radius:999px;background:#fffaf0;overflow:hidden}
 .bootbar i{display:block;height:100%;width:8%;background:repeating-linear-gradient(-45deg,#e4574a 0 10px,#fff 10px 20px);transition:width .4s ease}
 @media (prefers-reduced-motion:reduce){.bootgift,.bootdots i{animation:none}}
 body{position:relative;margin:0;min-height:100svh;color:var(--ink);font:17px/1.55 "MinGyeong",system-ui,sans-serif;overflow-x:clip;background:transparent}
@@ -253,7 +253,7 @@ h1.neon .n1{animation:neonHum 9s infinite}
 .loadcard h2{margin:2px 0 10px}
 .loadpic svg{display:block;width:100%;height:auto;border:2px solid var(--line);border-radius:16px;background:#fff}
 .loadtxt{font-size:19px;line-height:1.6;margin:14px 0}
-.loadbar{height:18px;border:2.5px solid var(--ink);border-radius:999px;background:#fff;overflow:hidden}
+.loadbar{box-sizing:border-box;padding:3px;height:24px;border:2.5px solid var(--ink);border-radius:999px;background:#fff;overflow:hidden}
 .loadbar i{display:block;height:100%;width:0;background:repeating-linear-gradient(-45deg,#ff3b2f 0 10px,#fff 10px 16px,#14b545 16px 26px,#fff 26px 32px);transition:width .25s}
 .loadpct{margin:6px 0 0;font-size:15px;color:var(--soft)}
 .rescard{background:#fffdf8;border:2.5px solid var(--ink);border-radius:22px 16px 24px 18px;box-shadow:0 5px 0 var(--ink);padding:18px 14px 12px;text-align:center;margin-top:6px}
@@ -346,8 +346,9 @@ button:focus-visible,input:focus-visible{outline:3px dashed var(--blue);outline-
 @media all{.rcard svg{width:130px}}
 #game .hud>div{white-space:nowrap}#game #tBox{min-width:0}#game #tBox b{font-size:40px}#game #tBox small{font-size:14px}#game .hud{padding-right:100px;gap:8px}
 #home .app{padding-bottom:96px}#home .mycard{margin-top:auto}#home .hint{margin-bottom:auto;min-height:1.5em}
-#ctlRud{display:none!important}.boost{position:absolute;left:0;right:0;margin:0 auto;width:fit-content;top:35.5%;z-index:4;pointer-events:none;font:400 clamp(16px,3.8vw,24px) "MinGyeong";background:#ffb43a;color:var(--ink);border:2.5px solid var(--ink);border-radius:999px;padding:3px 14px;white-space:nowrap;animation:huff .5s ease-in-out infinite}
+#ctlRud{display:none!important}.boost{position:absolute;right:2%;top:35.5%;z-index:4;pointer-events:none;font:400 clamp(16px,3.8vw,24px) "MinGyeong";background:#ffb43a;color:var(--ink);border:2.5px solid var(--ink);border-radius:999px;padding:3px 14px;white-space:nowrap;animation:huff .5s ease-in-out infinite}
 .photoprev{display:block;width:84px;height:84px;object-fit:cover;margin:8px auto 2px;background:#fff;border:5px solid #fff;outline:2.5px solid var(--ink);transform:rotate(-2deg)}
+.bootbar i,.loadbar i{border-radius:999px}
 </style>
 </head>
 <body>
@@ -537,7 +538,7 @@ const ANIMALS=[['bear','곰'],['rabbit','토끼'],['cat','고양이'],['dog','�
 const EYES=['round','sleepy','glare','happy','dot'],MOUTHS=['w','smile','flat','open','pout'];
 const SW=['#f4eee4','#e9d3b0','#c99a6e','#c98b5a','#e0813f','#a7aeb6','#5f6670','#f1c7c3','#3a3330'];
 const RIB=[{c:'#ff3b2f',n:'빨강'},{c:'#14b545',n:'초록'},{c:'#1f6bff',n:'파랑'},{c:'#ffd400',n:'노랑'}];
-const DUR=90,PILE_MAX=5,SPD=470,BOOST_AT=10,HX=[130,375,625,870];
+const DUR=90,PILE_MAX=5,SPD=470,BOOST_AT=7,HX=[130,375,625,870];
 /* ---------- hand-drawn character parts (1000×1500 canvas, stored at 500×750) ----------
    each category: k (key), n (label), color (true = picked with the colour picker), opts: [{id,n,line,fill?}]
    line = drawn as is · fill = white/grey layer tinted with the picked colour, drawn under the line */
@@ -679,7 +680,7 @@ function bgD(houses,map){RS=77;let s='';
   [310,430,550,670,790,910].forEach((x,i)=>s+=shp(ell(x,256,10,10,10),RIB[i%4].c,CK,3));
   s+=fill(rect(0,396,1000,32),'#d68b3a',{gap:8,w:6});
   for(let i=0;i<7;i++){const x=rr()*1000,y=480+rr()*480;s+=fill(ell(x,y,30+rr()*50,8+rr()*6,12),'#9fd2f0',{gap:7,w:4,base:.2})}
-  [[95,930,.8],[250,840,.75],[470,640,.7]].forEach(([x,y,k])=>s+=treeD(x,y,k));
+  [[95,930,.8],[250,840,.75],[700,690,.7]].forEach(([x,y,k])=>s+=treeD(x,y,k));
   s+=shp([[62,620],[128,620],[120,700],[70,700]],'#9aa7b0',CK,5)+ln([[82,632],[86,690]],'#6f7c85',5)+ln([[95,632],[95,690]],'#6f7c85',5)+ln([[108,632],[104,690]],'#6f7c85',5)+shp(rect(52,600,86,20),'#7d8a93',CK,5)+shp(rect(82,588,26,12),'#7d8a93',CK,4);
   s+=shp(rect(828,636,104,16),'#b5651d',CK,4);
   houses.forEach((r,k)=>s+=houseD(HX[k],r,k));
@@ -1072,7 +1073,7 @@ function buildScene(){
 }
 function setBg(houses,map){
   const el=$('bgImg'),u=url(1000,1250,bgD(houses,map),1);el.setAttribute('href',u);bake(u,1000,1250).then(n=>{if(el.getAttribute('href')===u)el.setAttribute('href',n)});
-  $('gText').innerHTML=``+map.map((r,p)=>`<text x="${606+(p-1.5)*160+44}" y="146" text-anchor="middle" class="st" font-size="28">${RIB[r].n}</text>`).join('')+`<text x="95" y="734" text-anchor="middle" class="st" font-size="24">쓰레기통</text>`+`<text x="880" y="680" text-anchor="middle" class="st" font-size="26">선물 더미</text>`;
+  $('gText').innerHTML=``+map.map((r,p)=>`<text x="${606+(p-1.5)*160+44}" y="146" text-anchor="middle" class="st" font-size="28">${RIB[r].n}</text>`).join('')+`<text x="95" y="734" text-anchor="middle" class="st" font-size="24">쓰레기통</text>`+`<text x="500" y="680" text-anchor="middle" class="st" font-size="26">선물 더미</text>`;
 }
 buildScene();setBg([0,1,2,3],[0,1,2,3]);
 const elfRig=new Rig($('gElf')),rudRig=new Rig($('gRud'));elfRig.custom=rudRig.custom=true;
@@ -1098,7 +1099,7 @@ function applyTie(i,r){let it=G.belt.find(b=>b.i===i);if(!it){it={i,p:pOf(i),x:4
 function applyPick(i){if(G.gone.has(i))return;G.gone.add(i);G.pile=G.pile.filter(b=>b.i!==i);G.belt=G.belt.filter(b=>b.i!==i);G.rud.carry={i,p:pOf(i),r:G.rib[i]??null};BGM.sfx('pick')}
 function applyDrop(ev){const c=G.rud.carry,k=ev.k;if(!c||c.i!==ev.i||!(k>=0&&k<=4))return;if(k===4&&G.rib[c.i]===G.map[c.p])return;G.rud.carry=null;if(k===4){BGM.sfx('pick');flo(95,590,'버렸다!','#5f574f');return}const x=HX[k]+36;
   const okR=G.rib[c.i]===G.map[c.p];ev.ok=okR&&G.houses[k]===G.rib[c.i];ev.why=ev.ok?'':(!okR?'끈이 틀렸어!':'이 집이 아니야!');
-  if(ev.ok){BGM.sfx('ok');G.score++;if(++G.streak>=BOOST_AT){G.streak=0;G.boostUntil=G.clock+3;flo(500,520,'부스터 3초! 속도 +50%','#e08a00')}flo(x,960,'+1 배달 완료!','#4f9e45');rudRig.act('cheer',.55);elfRig.act('cheer',.55)}
+  if(ev.ok){BGM.sfx('ok');G.score++;if(++G.streak>=BOOST_AT){G.streak=0;G.boostUntil=G.clock+5;flo(500,520,'부스터 5초! 속도 +50%','#e08a00')}flo(x,960,'+1 배달 완료!','#4f9e45');rudRig.act('cheer',.55);elfRig.act('cheer',.55)}
   else{BGM.sfx('bad');G.streak=0;G.pen+=3;flo(x,960,'-3초 '+(ev.why||''),'#c8423b',1);rudRig.act('oops',.6)}}
 const flo=(x,y,txt,col,puff)=>G.floats.push({x,y,txt,col,puff,t:0});
 function say(role,txt){G.bub[role]={txt:String(txt).slice(0,20),until:G.clock+2.8}}
@@ -1110,7 +1111,7 @@ function beltStep(dt){
   const pend=G.belt.filter(b=>b.st!=='out');
   while(pend.length<2){const it={i:G.next,p:pOf(G.next),x:250,st:'in',r:null};G.next++;G.belt.push(it);pend.push(it)}
   pend.sort((a,b)=>a.i-b.i).forEach((it,k)=>{const tx=k?318:420;it.x=it.x<tx?Math.min(tx,it.x+760*dt):Math.max(tx,it.x-760*dt);it.st=(!k&&Math.abs(it.x-tx)<1)?'wait':'in'});
-  for(const it of G.belt)if(it.st==='out'){it.x+=980*dt;if(it.x>=900){it.done=1;if(!G.gone.has(it.i))G.pile.push({i:it.i,p:it.p,r:it.r,y:321})}}
+  for(const it of G.belt)if(it.st==='out'){it.x+=980*dt;if(it.x>=500){it.done=1;if(!G.gone.has(it.i))G.pile.push({i:it.i,p:it.p,r:it.r,y:321})}}
   G.belt=G.belt.filter(b=>!b.done);
   G.pile.forEach((it,k)=>{const ty=607-k*50;if(it.y<ty)it.y=Math.min(ty,it.y+1300*dt)});
   G.dash=(G.dash-dt*140)%36;$('bDash').setAttribute('stroke-dashoffset',G.dash.toFixed(1));
@@ -1130,7 +1131,7 @@ function rudStep(dt,running){
       r.x=clampN(r.x+vx/m*st,BX0,BX1);r.y=clampN(r.y+vy/m*st,BY0,BY1);if(Math.abs(vx)>.2)r.face=vx<0}
     else if(G.tgt)G.tgt=null;
     r.moving=!!m;
-    if(!r.carry&&G.pile.length&&Math.hypot(r.x-880,r.y-660)<120)send({t:'pick',i:G.pile[G.pile.length-1].i});
+    if(!r.carry&&G.pile.length&&Math.hypot(r.x-500,r.y-660)<120)send({t:'pick',i:G.pile[G.pile.length-1].i});
     if(r.carry&&G.rib[r.carry.i]!==G.map[r.carry.p]&&Math.hypot(r.x-95,r.y-660)<100)send({t:'drop',i:r.carry.i,k:4});
     else if(r.carry)for(let k=0;k<4;k++)if(Math.hypot(r.x-(HX[k]+36),r.y-1200)<90){send({t:'drop',i:r.carry.i,k});break}
     const now=performance.now();if(!S.solo&&now-G.lastPos>70){G.lastPos=now;Net.pos({t:'pos',x:Math.round(r.x),y:Math.round(r.y),f:r.face?1:0,from:S.uid})}
@@ -1141,7 +1142,7 @@ function drawDyn(){
   for(const it of G.belt)s+=gift(it.p,it.r,it.x,321);
   const w=G.belt.find(b=>b.st==='wait');
   if(w&&myElf()&&!G.over){const yy=268+Math.sin(G.clock*7)*5;s+=`<path d="M${w.x-13} ${yy} L${w.x+13} ${yy} L${w.x} ${yy+17} Z" fill="#c8423b" stroke="${D}" stroke-width="3" stroke-linejoin="round"/>`}
-  for(const it of G.pile)s+=gift(it.p,it.r,880,it.y);
+  for(const it of G.pile)s+=gift(it.p,it.r,500,it.y);
   if(G.tgt&&myRud()&&!G.over)s+=`<g opacity=".75"><circle cx="${f1(G.tgt.x)}" cy="${f1(G.tgt.y-RUD_OFF)}" r="20" fill="none" stroke="${RIB[0].c}" stroke-width="5" stroke-dasharray="8 7"/><circle cx="${f1(G.tgt.x)}" cy="${f1(G.tgt.y-RUD_OFF)}" r="5" fill="${RIB[0].c}"/></g>`;
   $('gDyn').innerHTML=s;
   let t='';const r=G.rud;
@@ -1209,7 +1210,7 @@ addEventListener('keydown',e=>{if(S.screen!=='game'||e.target.tagName==='INPUT')
   if(myRud()&&KM[e.key]){K[KM[e.key]]=1;if(G)G.tgt=null;e.preventDefault()}});
 addEventListener('keyup',e=>{if(KM[e.key])K[KM[e.key]]=0});
 let pDown=false;
-const toTarget=e=>{if(!G||!myRud())return;const svg=$('gsvg'),pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());if(p.y>430)G.tgt={x:clampN(p.x,BX0,BX1),y:clampN(p.y+RUD_OFF,BY0,BY1),t:0};else if(p.x>780&&p.y>330)G.tgt={x:880,y:700,t:0}};
+const toTarget=e=>{if(!G||!myRud())return;const svg=$('gsvg'),pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());if(p.y>430)G.tgt={x:clampN(p.x,BX0,BX1),y:clampN(p.y+RUD_OFF,BY0,BY1),t:0};else if(p.x>420&&p.x<580&&p.y>330)G.tgt={x:500,y:700,t:0}};
 const inBoard=e=>{const b=$('gsvg').getBoundingClientRect();return e.clientX>=b.left-6&&e.clientX<=b.right+6&&e.clientY>=b.top-6&&e.clientY<=b.bottom+6};
 /* while a round is on screen, finger drags steer Santa and never scroll or bounce the page */
 document.addEventListener('touchmove',e=>{if(!$('game').classList.contains('on'))return;if(pDown||e.target.closest('.scenebox,#ribs')||!e.target.closest('.side'))e.preventDefault()},{passive:false});
@@ -1229,8 +1230,8 @@ const HOW=[
 {r:'elf',x:300,y:40,ring:[606,110,330,84],t:'포장지·끈 짝꿍표',b:'<p>선물마다 묶을 끈 색이 정해져 있음.</p>'},
 {r:'elf',x:478,y:250,ring:[420,318,54,44],t:'빨간 화살표 선물',b:'<p>내가(요정) 지금 묶어야 하는 선물.</p><p>포장지 무늬와 맞는 끈 색 찾기.</p>'},
 {r:'elf',pc:[1050,200,[1225,280,185,90]],mo:[560,1290,[765,1345,235,58]],t:'끈 버튼',b:{pc:'<p>끈 고르는 버튼. 키보드 숫자 <b>1~4</b>로 누르는 게 훨씬 빠름.</p><p>빨리 묶을수록 선물이 빠르게 쌓임.<br>손 빠른 게 장땡.</p>',mo:'<p>끈 고르는 버튼. 손가락으로 톡.</p><p>빨리 묶을수록 선물이 빠르게 쌓임.<br>손 빠른 게 장땡.</p>'}},
-{r:'elf',x:960,y:470,ring:[880,560,70,110],t:'선물 더미',b:'<p>내가 묶은 선물 쌓이는 곳. <b>5개 꽉 차면</b> 나는 손 놓고 기다려야 함.<br>(루돌프한테 빨리 오라고 재촉할 것!)</p><p>루돌프가 가까이 오면 맨 위 선물이 <b>하나씩</b> 알아서 들림.</p>'},
-{r:'rudolph',x:960,y:470,ring:[880,560,70,110],t:'선물 더미',b:'<p>산타 요정이 만들어놓은 선물이 쌓이는 곳. <b>5개 꽉 차면</b> 산타 요정은 손 놓고 기다려야 함.<br>(재촉당하기 전에 빨리 처리할 것!)</p><p>가까이 가면 맨 위 선물이 <b>하나씩</b> 알아서 들림.</p>'},
+{r:'elf',x:640,y:470,ring:[500,560,70,110],t:'선물 더미',b:'<p>내가 묶은 선물 쌓이는 곳. <b>5개 꽉 차면</b> 나는 손 놓고 기다려야 함.<br>(루돌프한테 빨리 오라고 재촉할 것!)</p><p>루돌프가 가까이 오면 맨 위 선물이 <b>하나씩</b> 알아서 들림.</p>'},
+{r:'rudolph',x:640,y:470,ring:[500,560,70,110],t:'선물 더미',b:'<p>산타 요정이 만들어놓은 선물이 쌓이는 곳. <b>5개 꽉 차면</b> 산타 요정은 손 놓고 기다려야 함.<br>(재촉당하기 전에 빨리 처리할 것!)</p><p>가까이 가면 맨 위 선물이 <b>하나씩</b> 알아서 들림.</p>'},
 {r:'rudolph',x:800,y:770,ring:[700,880,120,90],t:'루돌프가 든 선물',b:{pc:'<p>루돌프는 이 선물의 <b>끈 색만</b> 보면 됨. 포장지는 신경 안 써도 됨.</p><p>이동: 마을 아무 데나 <b>클릭</b>하면 그쪽으로 달려감. 화면을 <b>누른 채로 드래그</b>하면 졸졸 따라옴. <b>방향키</b>나 <b>WASD</b>도 됨.</p>',mo:'<p>루돌프는 이 선물의 <b>끈 색만</b> 보면 됨. 포장지는 신경 안 써도 됨.</p><p>이동: 마을 아무 데나 <b>톡</b> 치면 그쪽으로 달려감. 화면을 <b>누른 채로 드래그</b>하면 졸졸 따라옴.</p>'}},
 {r:'rudolph',x:300,y:960,ring:[375,1110,120,140],t:'끈 색 = 지붕 색',b:'<div class="key"><b>루돌프는 어디로?</b><br>끈 색이랑 <b>지붕 색이 같은 집</b> 문 앞까지 가면 배달 끝.</div><p>지붕 색 다르면 실패. 내가 끈 잘못 묶었으면 어느 집 가도 실패 (미안). 집 순서도 판마다 섞임.</p>'},
 {r:'rudolph',pc:[1050,20,[1225,70,185,60]],mo:[40,1290,[260,1345,240,58]],t:'남은 시간이랑 배달 수',b:'<p>한 판에 <b>90초</b>. 배달 실패할 때마다 <b>3초</b>씩 깎임.</p><p>배달 개수 = <b>배달 랭킹</b> 점수. 동점이면 먼저 세운 기록이 위.</p>'}];
@@ -1243,9 +1244,9 @@ const spr=(r,x,y,sc,flip)=>`<g transform="translate(${x-100*sc},${y-214*sc}) sca
 function demoBase(){
   const houses=[0,2,1,3],map=[2,0,3,1];
   let s=`<image href="${url(1000,1250,bgD(houses,map),.7)}" width="1000" height="1250"/>`;
-  s+=`<g font-family="MinGyeong" fill="${CK}">${map.map((r,p)=>`<text x="${606+(p-1.5)*160+44}" y="146" text-anchor="middle" font-size="28">${RIB[r].n}</text>`).join('')}<text x="880" y="680" text-anchor="middle" font-size="26">선물 더미</text></g>`;
+  s+=`<g font-family="MinGyeong" fill="${CK}">${map.map((r,p)=>`<text x="${606+(p-1.5)*160+44}" y="146" text-anchor="middle" font-size="28">${RIB[r].n}</text>`).join('')}<text x="500" y="680" text-anchor="middle" font-size="26">선물 더미</text></g>`;
   s+=spr('elf',125,430,.8)+gift(3,null,318,321)+gift(1,null,420,321)+`<path d="M407 268 L433 268 L420 285 Z" fill="${RIB[0].c}" stroke="${CK}" stroke-width="3"/>`;
-  s+=gift(0,2,880,607)+gift(2,3,880,557);
+  s+=gift(0,2,500,607)+gift(2,3,500,557);
   s+=`<path d="M600 960 C540 1020 470 1090 411 1180" fill="none" stroke="${CK}" stroke-width="5" stroke-dasharray="4 14" stroke-linecap="round"/>`;
   s+=spr('rudolph',640,960,.9,false)+gift(0,2,640-8,960-62,64,48);
   if(isPC()){
@@ -1321,7 +1322,7 @@ function guideScene(){
   /* Rudolph with the sled, loaded, rushing to the house */
   o+=`<g class="gbob">${spr('rudolph',640,478,.85,true)}${gift(0,2,640-6,478-54,62,47)}</g>`;
   o+=`<g stroke="${CK}" stroke-width="5" stroke-linecap="round" fill="none"><path d="M486 410 H520"/><path d="M476 436 H520"/><path d="M490 462 H524"/></g>`;
-  o+=`<path d="M780 470 C830 480 850 466 880 446" fill="none" stroke="${CK}" stroke-width="5" stroke-dasharray="4 14" stroke-linecap="round"/>`;
+  o+=`<path d="M520 446 C550 466 580 480 610 470" fill="none" stroke="${CK}" stroke-width="5" stroke-dasharray="4 14" stroke-linecap="round"/>`;
   /* sweat */
   o+=drop(122,176,1,0)+drop(272,160,.85,.5)+drop(100,226,.7,.9)+drop(292,214,.7,1.1);
   o+=drop(716,318,1,.2)+drop(768,336,.8,.7)+drop(690,346,.7,1.1);
@@ -1332,7 +1333,7 @@ let guideI=0;
 const guidePages=()=>{const pc=isPC();return [
  {t:'한 팀으로 협동!',vb:'0 0 1000 540',h:`<ul><li><b>산타 요정</b>이 선물을 포장하면, <b>루돌프</b>가 배달함.</li><li>제한시간 <b>90초</b>. 배달을 제일 많이 한 조가 <b>랭킹 위</b>로!</li><li>끈이나 집을 틀리면 <b>-3초</b>.</li></ul>`},
  {t:'산타 요정',vb:'0 140 520 400',h:`<ul><li><b>빨간 화살표</b> 선물의 포장지 무늬를 보고, 위쪽 짝꿍표에서 <b>맞는 끈 색</b>을 찾아 묶기.</li><li>${pc?'끈 묶기: 키보드 <b>1~4</b> (끈 버튼 클릭도 됨)':'끈 묶기: 끈 버튼을 <b>톡</b>'}</li><li>선물 더미가 <b>5개 꽉 차면</b> 멈춤! 이때 <b>재촉하기</b> 버튼으로 루돌프를 불러내기.</li></ul>`},
- {t:'루돌프',vb:'480 140 520 400',h:`<ul><li>선물 더미 가까이 가면 맨 위 선물이 <b>자동</b>으로 들림.</li><li>끈이 잘못 묶인 선물은 왼쪽 <b>쓰레기통</b>으로 가져가면 버려짐. <b>실수 없이 10개</b> 연속 배달하면 <b>부스터</b> 3초(속도 +50%). 실수하면 연속 기록이 0으로.</li><li>끈 색과 <b>지붕 색이 같은 집</b> 문 앞까지 가면 배달 끝. (집 순서는 판마다 섞임)</li><li>${pc?'이동: 마을 <b>클릭</b> · 방향키/WASD · 화면을 <b>누른 채로 드래그</b>':'이동: 마을을 <b>톡</b> · 화면을 <b>누른 채로 드래그</b>하면 졸졸 따라옴'}</li></ul>`}]};
+ {t:'루돌프',vb:'480 140 520 400',h:`<ul><li>선물 더미 가까이 가면 맨 위 선물이 <b>자동</b>으로 들림.</li><li>끈이 잘못 묶인 선물은 왼쪽 <b>쓰레기통</b>으로 가져가면 버려짐. <b>실수 없이 7개</b> 연속 배달하면 <b>부스터</b> 5초(속도 +50%). 실수하면 연속 기록이 0으로.</li><li>끈 색과 <b>지붕 색이 같은 집</b> 문 앞까지 가면 배달 끝. (집 순서는 판마다 섞임)</li><li>${pc?'이동: 마을 <b>클릭</b> · 방향키/WASD · 화면을 <b>누른 채로 드래그</b>':'이동: 마을을 <b>톡</b> · 화면을 <b>누른 채로 드래그</b>하면 졸졸 따라옴'}</li></ul>`}]};
 function renderGuide(){const P=guidePages(),p=P[guideI];
   $('guideSub').textContent=`게임 방법 ${guideI+1}/${P.length}`;$('guideSvg').setAttribute('viewBox',p.vb);{const gb=$('guideSvg').querySelector('.gbub');if(gb)gb.style.display=guideI?'none':''}$('guideBody').innerHTML=`<h3>${p.t}</h3>`+p.h;
   $('guidePrev').disabled=guideI===0;$('guideNext').textContent=guideI===P.length-1?'알겠음':'다음';

@@ -349,13 +349,14 @@ button:focus-visible,input:focus-visible{outline:3px dashed var(--blue);outline-
 #ctlRud{display:none!important}.boost{position:absolute;right:2%;top:35.5%;z-index:4;pointer-events:none;font:400 clamp(16px,3.8vw,24px) "MinGyeong";background:#ffb43a;color:var(--ink);border:2.5px solid var(--ink);border-radius:999px;padding:3px 14px;white-space:nowrap;animation:huff .5s ease-in-out infinite}
 .photoprev{display:block;width:84px;height:84px;object-fit:cover;margin:8px auto 2px;background:#fff;border:5px solid #fff;outline:2.5px solid var(--ink);transform:rotate(-2deg)}
 .bootbar i,.loadbar i{border-radius:999px}
-#game{touch-action:manipulation;-webkit-touch-callout:none}
 #solo.btn{justify-self:center;margin-top:22px;font-size:14px;padding:2px 12px;background:transparent;box-shadow:none;opacity:.7}
 /* loading bars: the stripes live in the bar's own background so they run under the pencil border and fill it edge to edge */
 .loadbar,.bootbar{padding:0}.loadbar i,.bootbar i{display:none}
 .pen.loadbar,.pen.bootbar{background-clip:border-box!important}
 .loadbar{background:repeating-linear-gradient(-45deg,#ff3b2f 0 10px,#fff 10px 16px,#14b545 16px 26px,#fff 26px 32px) 0 0/var(--w,0%) 100% no-repeat,#fff}
 .bootbar{background:repeating-linear-gradient(-45deg,#e4574a 0 10px,#fff 10px 20px) 0 0/var(--w,8%) 100% no-repeat,#fffaf0}
+.guidetxt,.howcard,.tiphint,.hint,.lede,.roleline,.pairline,.netline,.sheet p,.sheet li,.ctl p,.mycard small,.rescard p,.rescard li{word-break:keep-all;overflow-wrap:anywhere}
+.myrow,.ranklive li{word-break:keep-all;overflow-wrap:anywhere}.myrow{text-wrap:balance}
 </style>
 </head>
 <body>
@@ -1342,9 +1343,9 @@ let guideI=0;
 const guidePages=()=>{const pc=isPC();return [
  {t:'한 팀으로 협동!',vb:'0 0 1000 540',h:`<ul><li><b>산타 요정</b>이 선물을 포장하면, <b>루돌프</b>가 배달함.</li><li>제한시간 <b>90초</b>. 배달을 제일 많이 한 조가 <b>랭킹 위</b>로!</li><li>끈이나 집을 틀리면 <b>-3초</b>.</li></ul>`},
  {t:'산타 요정',vb:'0 140 520 400',h:`<ul><li><b>빨간 화살표</b> 선물의 포장지 무늬를 보고, 위쪽 짝꿍표에서 <b>맞는 끈 색</b>을 찾아 묶기.</li><li>${pc?'끈 묶기: 키보드 <b>1~4</b> (끈 버튼 클릭도 됨)':'끈 묶기: 끈 버튼을 <b>톡</b>'}</li><li>선물 더미가 <b>5개 꽉 차면</b> 멈춤! 이때 <b>재촉하기</b> 버튼으로 루돌프를 불러내기.</li></ul>`},
- {t:'루돌프',vb:'480 140 520 400',h:`<ul><li>선물 더미 가까이 가면 맨 위 선물이 <b>자동</b>으로 들림.</li><li>끈이 잘못 묶인 선물은 왼쪽 <b>쓰레기통</b>으로 가져가면 버려짐. <b>실수 없이 6개</b> 연속 배달하면 <b>부스터</b> 5초(속도 +50%). 실수하면 연속 기록이 0으로.</li><li>끈 색과 <b>지붕 색이 같은 집</b> 문 앞까지 가면 배달 끝. (집 순서는 판마다 섞임)</li><li>${pc?'이동: 마을 <b>클릭</b> · 방향키/WASD · 화면을 <b>누른 채로 드래그</b>':'이동: 마을을 <b>톡</b> · 화면을 <b>누른 채로 드래그</b>하면 졸졸 따라옴'}</li></ul>`}]};
+ {t:'루돌프',vb:'480 140 520 400',h:`<ul><li>선물 더미 가까이 가면 맨 위 선물이 <b>자동</b>으로 들림.</li><li>잘못 묶인 선물은 왼쪽 <b>쓰레기통</b>에 버리기.</li><li><b>실수 없이 6개</b> 연속 배달하면 5초간 <b>부스터</b>(속도 +50%)!</li><li>끈 색과 <b>지붕 색이 같은 집</b> 문 앞까지 가면 배달 끝. (집 순서는 판마다 섞임)</li><li>${pc?'이동: 마을 <b>클릭</b> · 방향키/WASD · 화면을 <b>누른 채로 드래그</b>':'이동: 마을을 <b>톡</b> · 화면을 <b>누른 채로 드래그</b>하면 졸졸 따라옴'}</li></ul>`}]};
 function renderGuide(){const P=guidePages(),p=P[guideI];
-  $('guideSub').textContent=`게임 방법 ${guideI+1}/${P.length}`;$('guideSvg').setAttribute('viewBox',p.vb);{const gb=$('guideSvg').querySelector('.gbub');if(gb)gb.style.display=guideI?'none':''}$('guideBody').innerHTML=`<h3>${p.t}</h3>`+p.h;
+  $('guideSub').textContent=`${guideI+1}/${P.length}`;$('guideSvg').setAttribute('viewBox',p.vb);{const gb=$('guideSvg').querySelector('.gbub');if(gb)gb.style.display=guideI?'none':''}$('guideBody').innerHTML=`<h3>${p.t}</h3>`+p.h;
   $('guidePrev').disabled=guideI===0;$('guideNext').textContent=guideI===P.length-1?'알겠음':'다음';
   $('guideDots').innerHTML=P.map((_,i)=>`<i class="${i===guideI?'on':''}"></i>`).join('')}
 function openGuide(btn){howFrom=btn;guideI=0;$('guideSvg').innerHTML=guideScene();renderGuide();$('guide').hidden=false;$('guideNext').focus()}
@@ -1467,7 +1468,6 @@ tickClock();setInterval(tickClock,1000);
     setTimeout(()=>{const b=$('boot');b.classList.add('out');setTimeout(()=>b.remove(),500)},Math.max(250,700-(performance.now()-t0)))};
   const font=(document.fonts&&document.fonts.load)?document.fonts.load('20px "MinGyeong"','선물공장').catch(()=>{}):Promise.resolve();
   Promise.all([font,FB.init().catch(()=>{}).finally(()=>loadHome())]).then(finish,finish);setTimeout(finish,8000)}
-['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>{if(S.screen==='game')e.preventDefault()},{passive:false}));
 ['loadFill','bootFill'].forEach(id=>{const i=$(id);if(i)new MutationObserver(()=>i.parentNode.style.setProperty('--w',i.style.width||'0%')).observe(i,{attributes:true,attributeFilter:['style']})});
 const logErr=e=>{try{const a=S.errs=S.errs||[],m=String(e&&(e.message||e)).slice(0,60);if(a[a.length-1]!==m&&a.length<20)a.push(m)}catch(_){}};
 addEventListener('error',e=>logErr(e.error||e.message));addEventListener('unhandledrejection',e=>logErr(e.reason));

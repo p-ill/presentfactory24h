@@ -346,6 +346,8 @@ button:focus-visible,input:focus-visible{outline:3px dashed var(--blue);outline-
 @media all{.rcard svg{width:130px}}
 #game .hud>div{white-space:nowrap}#game #tBox{min-width:0}#game #tBox b{font-size:40px}#game #tBox small{font-size:14px}#game .hud{padding-right:100px;gap:8px}
 #home .app{padding-bottom:96px}#home .mycard{margin-top:auto}#home .hint{margin-bottom:auto;min-height:1.5em}
+#ctlRud{display:none!important}.boost{position:absolute;left:0;right:0;margin:0 auto;width:fit-content;top:35.5%;z-index:4;pointer-events:none;font:400 clamp(16px,3.8vw,24px) "MinGyeong";background:#ffb43a;color:var(--ink);border:2.5px solid var(--ink);border-radius:999px;padding:3px 14px;white-space:nowrap;animation:huff .5s ease-in-out infinite}
+.photoprev{display:block;width:84px;height:84px;object-fit:cover;margin:8px auto 2px;background:#fff;border:5px solid #fff;outline:2.5px solid var(--ink);transform:rotate(-2deg)}
 </style>
 </head>
 <body>
@@ -458,7 +460,7 @@ button:focus-visible,input:focus-visible{outline:3px dashed var(--blue);outline-
 <div id="game" class="screen">
 <div class="gwrap">
 <div class="hud"><div id="tBox"><small>남은 시간</small><b id="timer">1:30</b></div><div><small>배달</small><b id="score">0</b></div></div>
-<div class="scenebox"><svg id="gsvg" viewBox="0 0 1000 1250" role="img" aria-label="게임 화면: 위는 포장 작업대, 아래는 배달 마을"></svg><div class="count" id="count" hidden></div><button type="button" class="btn hurry" id="hurry" hidden>루돌프 재촉하기!</button></div>
+<div class="scenebox"><svg id="gsvg" viewBox="0 0 1000 1250" role="img" aria-label="게임 화면: 위는 포장 작업대, 아래는 배달 마을"></svg><div class="count" id="count" hidden></div><div class="boost" id="boost" hidden>⚡ 부스터!</div><button type="button" class="btn hurry" id="hurry" hidden>루돌프 재촉하기!</button></div>
 <aside class="side">
 <div><p class="pairline" id="pairline"></p><p class="gclock" id="gclock"></p><p class="roleline" id="roleline"></p></div>
 <div class="ctl" id="ctlElf"><p class="hand">끈 고르기 <small style="font:13px 'MinGyeong';color:var(--soft)">빨간 화살표 선물에 묶임</small></p><div class="ribs" id="ribs"></div></div>
@@ -487,7 +489,7 @@ button:focus-visible,input:focus-visible{outline:3px dashed var(--blue);outline-
 <p class="respair" id="resPairName"></p>
 <div class="photobox" id="photoBox" hidden>
 <div class="photorow"><button class="btn ghost" id="photoBtn">단상에 페어 사진 올리기</button><button class="btn small" id="photoDel" hidden>사진 내리기</button></div>
-<input type="file" id="photoFile" accept="image/*" hidden>
+<img id="photoPrev" class="photoprev" alt="올린 페어 사진" hidden><input type="file" id="photoFile" accept="image/*" hidden>
 <p class="hint" id="photoMsg">사진 첨부는 선택(무료). 1~3위에 들면 단상 위에 우리 사진이 걸림. 부적절한 사진은 신고되면 내려감.</p>
 </div>
 <p class="pcodeline" id="resCode" hidden>페어 코드: <b id="resCodeV"></b> <button class="btn small" id="resCodeCopy">복사</button><small>→ 나중에라도 기록을 올리고 싶다면, 이 코드를 붙여넣으면 됨!</small></p>
@@ -535,7 +537,7 @@ const ANIMALS=[['bear','곰'],['rabbit','토끼'],['cat','고양이'],['dog','�
 const EYES=['round','sleepy','glare','happy','dot'],MOUTHS=['w','smile','flat','open','pout'];
 const SW=['#f4eee4','#e9d3b0','#c99a6e','#c98b5a','#e0813f','#a7aeb6','#5f6670','#f1c7c3','#3a3330'];
 const RIB=[{c:'#ff3b2f',n:'빨강'},{c:'#14b545',n:'초록'},{c:'#1f6bff',n:'파랑'},{c:'#ffd400',n:'노랑'}];
-const DUR=90,PILE_MAX=5,SPD=470,HX=[130,375,625,870];
+const DUR=90,PILE_MAX=5,SPD=470,BOOST_AT=10,HX=[130,375,625,870];
 /* ---------- hand-drawn character parts (1000×1500 canvas, stored at 500×750) ----------
    each category: k (key), n (label), color (true = picked with the colour picker), opts: [{id,n,line,fill?}]
    line = drawn as is · fill = white/grey layer tinted with the picked colour, drawn under the line */
@@ -677,7 +679,8 @@ function bgD(houses,map){RS=77;let s='';
   [310,430,550,670,790,910].forEach((x,i)=>s+=shp(ell(x,256,10,10,10),RIB[i%4].c,CK,3));
   s+=fill(rect(0,396,1000,32),'#d68b3a',{gap:8,w:6});
   for(let i=0;i<7;i++){const x=rr()*1000,y=480+rr()*480;s+=fill(ell(x,y,30+rr()*50,8+rr()*6,12),'#9fd2f0',{gap:7,w:4,base:.2})}
-  [[95,700,.9],[250,840,.75],[470,640,.7],[70,960,.7]].forEach(([x,y,k])=>s+=treeD(x,y,k));
+  [[95,930,.8],[250,840,.75],[470,640,.7]].forEach(([x,y,k])=>s+=treeD(x,y,k));
+  s+=shp([[62,620],[128,620],[120,700],[70,700]],'#9aa7b0',CK,5)+ln([[82,632],[86,690]],'#6f7c85',5)+ln([[95,632],[95,690]],'#6f7c85',5)+ln([[108,632],[104,690]],'#6f7c85',5)+shp(rect(52,600,86,20),'#7d8a93',CK,5)+shp(rect(82,588,26,12),'#7d8a93',CK,4);
   s+=shp(rect(828,636,104,16),'#b5651d',CK,4);
   houses.forEach((r,k)=>s+=houseD(HX[k],r,k));
   s+=shp(rect(230,350,775,72),'#a9b4bd')+Array.from({length:12},(_,i)=>shp(ell(262+i*66,408,8,8,8),'#8a9096',CK,3)).join('');
@@ -796,7 +799,7 @@ function netUI(){
   el.textContent=t;el.className='netline '+cls;
   const hm=$('homeMsg');if(hm&&!hm.dataset.busy)hm.textContent=FB.err?'연결 문제 있음: 방에 들어가면 자세히 보여 줌.':'';
 }
-const LIVE=['start','tie','pick','drop','say','ranked','again'];
+const LIVE=['start','tie','pick','drop','say','ranked','again','photo'];
 const Net={ch:null,ref:null,seen:new Set(),old:new Set(),seat:null,
   /* a room has two seats (a = maker, b = guest); only seat holders can read or write the room */
   async claim(code,host){const base=FB.db.ref('xmas/rooms/'+code+'/slots');let s={};
@@ -920,6 +923,7 @@ function onEv(ev){switch(ev.t){
   case 'say':if(G){say(ev.role,ev.txt);if(ev.role==='elf'&&HURRY.includes(ev.txt)){BGM.sfx('hurry');G.shake=.6}}break;
   case 'ranked':if(ev.r&&typeof ev.r==='object')applyServer(ev.r);break;
   case 'again':backToLobby();break;
+  case 'photo':if(ev.from!==S.uid&&S.screen==='result'&&(S.prid||S.pcode)){showPhotoBox(S.prid||S.pcode);$('photoMsg').textContent='페어가 사진을 바꿨어!'}break;
 }}
 const myRud=()=>S.solo||S.role==='rudolph',myElf=()=>S.solo||S.role==='elf';
 function show(n){if(n!=='result'&&typeof liveOff==='function'&&liveOff){liveOff();liveOff=null}document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===n));S.screen=n;window.scrollTo(0,0)}
@@ -1068,7 +1072,7 @@ function buildScene(){
 }
 function setBg(houses,map){
   const el=$('bgImg'),u=url(1000,1250,bgD(houses,map),1);el.setAttribute('href',u);bake(u,1000,1250).then(n=>{if(el.getAttribute('href')===u)el.setAttribute('href',n)});
-  $('gText').innerHTML=``+map.map((r,p)=>`<text x="${606+(p-1.5)*160+44}" y="146" text-anchor="middle" class="st" font-size="28">${RIB[r].n}</text>`).join('')+`<text x="880" y="680" text-anchor="middle" class="st" font-size="26">선물 더미</text>`;
+  $('gText').innerHTML=``+map.map((r,p)=>`<text x="${606+(p-1.5)*160+44}" y="146" text-anchor="middle" class="st" font-size="28">${RIB[r].n}</text>`).join('')+`<text x="95" y="734" text-anchor="middle" class="st" font-size="24">쓰레기통</text>`+`<text x="880" y="680" text-anchor="middle" class="st" font-size="26">선물 더미</text>`;
 }
 buildScene();setBg([0,1,2,3],[0,1,2,3]);
 const elfRig=new Rig($('gElf')),rudRig=new Rig($('gRud'));elfRig.custom=rudRig.custom=true;
@@ -1079,7 +1083,7 @@ function startGame(seed,t0){
   $('loadCourse').textContent=COURSES[Math.floor(mulberry(seed)()*COURSES.length)];$('loadFill').style.width='0%';$('loadPct').textContent='0%';
   Stats.bump('players');if(S.host||S.solo)Stats.bump('games');
   const R=mulberry(seed);const sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-  G={seed,t0,map:sh([0,1,2,3]),houses:sh([0,1,2,3]),belt:[],pile:[],next:0,rib:{},gone:new Set(),score:0,pen:0,rud:{x:640,y:780,dx:640,dy:780,carry:null,face:false,moving:false},tgt:null,floats:[],bub:{},over:false,shown:false,dash:0,lastPos:0,clock:0};
+  G={seed,t0,map:sh([0,1,2,3]),houses:sh([0,1,2,3]),belt:[],pile:[],next:0,rib:{},gone:new Set(),score:0,pen:0,streak:0,boostUntil:0,rud:{x:640,y:780,dx:640,dy:780,carry:null,face:false,moving:false},tgt:null,floats:[],bub:{},over:false,shown:false,dash:0,lastPos:0,clock:0};
   setBg(G.houses,G.map);
   const ec=charOf('elf')||DEF.elf,rc=charOf('rudolph')||DEF.rudolph;
   homePair.set(ec,rc);elfRig.set(ec,'elf');rudRig.set(rc,'rudolph');elfRig.place(125,430,.8);
@@ -1092,10 +1096,10 @@ function startGame(seed,t0){
 }
 function applyTie(i,r){let it=G.belt.find(b=>b.i===i);if(!it){it={i,p:pOf(i),x:420,st:'wait',r:null};G.belt.push(it)}if(G.next<=i)G.next=i+1;it.r=r;it.st='out';G.rib[i]=r;elfRig.act('tie',.4);BGM.sfx('tie')}
 function applyPick(i){if(G.gone.has(i))return;G.gone.add(i);G.pile=G.pile.filter(b=>b.i!==i);G.belt=G.belt.filter(b=>b.i!==i);G.rud.carry={i,p:pOf(i),r:G.rib[i]??null};BGM.sfx('pick')}
-function applyDrop(ev){const c=G.rud.carry,k=ev.k;if(!c||c.i!==ev.i||!(k>=0&&k<4))return;G.rud.carry=null;const x=HX[k]+36;
+function applyDrop(ev){const c=G.rud.carry,k=ev.k;if(!c||c.i!==ev.i||!(k>=0&&k<=4))return;if(k===4&&G.rib[c.i]===G.map[c.p])return;G.rud.carry=null;if(k===4){BGM.sfx('pick');flo(95,590,'버렸다!','#5f574f');return}const x=HX[k]+36;
   const okR=G.rib[c.i]===G.map[c.p];ev.ok=okR&&G.houses[k]===G.rib[c.i];ev.why=ev.ok?'':(!okR?'끈이 틀렸어!':'이 집이 아니야!');
-  if(ev.ok){BGM.sfx('ok');G.score++;flo(x,960,'+1 배달 완료!','#4f9e45');rudRig.act('cheer',.55);elfRig.act('cheer',.55)}
-  else{BGM.sfx('bad');G.pen+=3;flo(x,960,'-3초 '+(ev.why||''),'#c8423b',1);rudRig.act('oops',.6)}}
+  if(ev.ok){BGM.sfx('ok');G.score++;if(++G.streak>=BOOST_AT){G.streak=0;G.boostUntil=G.clock+3;flo(500,520,'부스터 3초! 속도 +50%','#e08a00')}flo(x,960,'+1 배달 완료!','#4f9e45');rudRig.act('cheer',.55);elfRig.act('cheer',.55)}
+  else{BGM.sfx('bad');G.streak=0;G.pen+=3;flo(x,960,'-3초 '+(ev.why||''),'#c8423b',1);rudRig.act('oops',.6)}}
 const flo=(x,y,txt,col,puff)=>G.floats.push({x,y,txt,col,puff,t:0});
 function say(role,txt){G.bub[role]={txt:String(txt).slice(0,20),until:G.clock+2.8}}
 function elfTie(r){if(!G||G.over||now()<G.t0)return;const it=G.belt.find(b=>b.st==='wait');if(!it)return;
@@ -1122,12 +1126,13 @@ function rudStep(dt,running){
     if((r.x<=BX0&&vx<0)||(r.x>=BX1&&vx>0))vx=0;
     if((r.y<=BY0&&vy<0)||(r.y>=BY1&&vy>0))vy=0;
     const m=Math.hypot(vx,vy);
-    if(m){const st=Math.min(SPD*dt,G.tgt&&!K.l&&!K.r&&!K.u&&!K.d?Math.hypot(G.tgt.x-r.x,G.tgt.y-r.y):1e9);
+    if(m){const st=Math.min(SPD*(G.clock<G.boostUntil?1.5:1)*dt,G.tgt&&!K.l&&!K.r&&!K.u&&!K.d?Math.hypot(G.tgt.x-r.x,G.tgt.y-r.y):1e9);
       r.x=clampN(r.x+vx/m*st,BX0,BX1);r.y=clampN(r.y+vy/m*st,BY0,BY1);if(Math.abs(vx)>.2)r.face=vx<0}
     else if(G.tgt)G.tgt=null;
     r.moving=!!m;
     if(!r.carry&&G.pile.length&&Math.hypot(r.x-880,r.y-660)<120)send({t:'pick',i:G.pile[G.pile.length-1].i});
-    if(r.carry)for(let k=0;k<4;k++)if(Math.hypot(r.x-(HX[k]+36),r.y-1200)<90){send({t:'drop',i:r.carry.i,k});break}
+    if(r.carry&&G.rib[r.carry.i]!==G.map[r.carry.p]&&Math.hypot(r.x-95,r.y-660)<100)send({t:'drop',i:r.carry.i,k:4});
+    else if(r.carry)for(let k=0;k<4;k++)if(Math.hypot(r.x-(HX[k]+36),r.y-1200)<90){send({t:'drop',i:r.carry.i,k});break}
     const now=performance.now();if(!S.solo&&now-G.lastPos>70){G.lastPos=now;Net.pos({t:'pos',x:Math.round(r.x),y:Math.round(r.y),f:r.face?1:0,from:S.uid})}
   }else{const px=r.x,py=r.y,k=Math.min(1,dt*12);r.x+=(r.dx-r.x)*k;r.y+=(r.dy-r.y)*k;r.moving=Math.hypot(r.x-px,r.y-py)>dt*60}
 }
@@ -1161,7 +1166,7 @@ function gameUpdate(dt){
   if(rem<=0&&!G.over&&pre<=0){G.over=true;rem=0;cnt.hidden=false;cnt.textContent='끝!';setTimeout(endGame,1400)}
   rem=Math.max(0,rem);const sec=Math.ceil(rem);BGM.fast=running&&sec<=10;
   $('timer').textContent=`${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;$('tBox').classList.toggle('warn',sec<=10);$('game').classList.toggle('urgent',running&&sec<=10);
-  $('score').textContent=G.score;
+  $('score').textContent=G.score;$('boost').hidden=!(running&&G.clock<G.boostUntil);if(!$('boost').hidden)$('boost').textContent='⚡ 부스터! '+Math.ceil(G.boostUntil-G.clock)+'초';
   beltStep(running?dt:0);rudStep(dt,running);
   $('hurry').hidden=!(myElf()&&running&&G.pile.length+G.belt.filter(b=>b.st==='out').length>=PILE_MAX);
   G.floats.forEach(f=>f.t+=dt);G.floats=G.floats.filter(f=>f.t<1.4);
@@ -1327,7 +1332,7 @@ let guideI=0;
 const guidePages=()=>{const pc=isPC();return [
  {t:'한 팀으로 협동!',vb:'0 0 1000 540',h:`<ul><li><b>산타 요정</b>이 선물을 포장하면, <b>루돌프</b>가 배달함.</li><li>제한시간 <b>90초</b>. 배달을 제일 많이 한 조가 <b>랭킹 위</b>로!</li><li>끈이나 집을 틀리면 <b>-3초</b>.</li></ul>`},
  {t:'산타 요정',vb:'0 140 520 400',h:`<ul><li><b>빨간 화살표</b> 선물의 포장지 무늬를 보고, 위쪽 짝꿍표에서 <b>맞는 끈 색</b>을 찾아 묶기.</li><li>${pc?'끈 묶기: 키보드 <b>1~4</b> (끈 버튼 클릭도 됨)':'끈 묶기: 끈 버튼을 <b>톡</b>'}</li><li>선물 더미가 <b>5개 꽉 차면</b> 멈춤! 이때 <b>재촉하기</b> 버튼으로 루돌프를 불러내기.</li></ul>`},
- {t:'루돌프',vb:'480 140 520 400',h:`<ul><li>선물 더미 가까이 가면 맨 위 선물이 <b>자동</b>으로 들림.</li><li>끈 색과 <b>지붕 색이 같은 집</b> 문 앞까지 가면 배달 끝. (집 순서는 판마다 섞임)</li><li>${pc?'이동: 마을 <b>클릭</b> · 방향키/WASD · 화면을 <b>누른 채로 드래그</b>':'이동: 마을을 <b>톡</b> · 화면을 <b>누른 채로 드래그</b>하면 졸졸 따라옴'}</li></ul>`}]};
+ {t:'루돌프',vb:'480 140 520 400',h:`<ul><li>선물 더미 가까이 가면 맨 위 선물이 <b>자동</b>으로 들림.</li><li>끈이 잘못 묶인 선물은 왼쪽 <b>쓰레기통</b>으로 가져가면 버려짐. <b>실수 없이 10개</b> 연속 배달하면 <b>부스터</b> 3초(속도 +50%). 실수하면 연속 기록이 0으로.</li><li>끈 색과 <b>지붕 색이 같은 집</b> 문 앞까지 가면 배달 끝. (집 순서는 판마다 섞임)</li><li>${pc?'이동: 마을 <b>클릭</b> · 방향키/WASD · 화면을 <b>누른 채로 드래그</b>':'이동: 마을을 <b>톡</b> · 화면을 <b>누른 채로 드래그</b>하면 졸졸 따라옴'}</li></ul>`}]};
 function renderGuide(){const P=guidePages(),p=P[guideI];
   $('guideSub').textContent=`게임 방법 ${guideI+1}/${P.length}`;$('guideSvg').setAttribute('viewBox',p.vb);{const gb=$('guideSvg').querySelector('.gbub');if(gb)gb.style.display=guideI?'none':''}$('guideBody').innerHTML=`<h3>${p.t}</h3>`+p.h;
   $('guidePrev').disabled=guideI===0;$('guideNext').textContent=guideI===P.length-1?'알겠음':'다음';
@@ -1411,16 +1416,16 @@ async function squash(file){let src;
   let q=.75,d=c.toDataURL('image/jpeg',q);while(d.length>45000&&q>.35){q-=.1;d=c.toDataURL('image/jpeg',q)}return d}finally{src.done()}}
 async function putPhoto(code,img){if(FB.db){await FB.call('setPhoto',{pcode:code,img:img||null});return}
   const m=JSON.parse(localStorage.getItem('xmas-photos')||'{}');if(img)m[code]={img,ts:Date.now()};else delete m[code];localStorage.setItem('xmas-photos',JSON.stringify(m))}
-async function showPhotoBox(code){$('photoBox').hidden=false;const p=await getPhoto(code);$('photoBtn').textContent=p?'페어 사진 바꾸기':'단상에 페어 사진 올리기';$('photoDel').hidden=!p}
+async function showPhotoBox(code){$('photoBox').hidden=false;const p=await getPhoto(code);const pv=$('photoPrev');pv.hidden=!(p&&p.img);if(p&&p.img)pv.src=p.img;$('photoBtn').textContent=p?'페어 사진 바꾸기':'단상에 페어 사진 올리기';$('photoDel').hidden=!p}
 $('photoBtn').onclick=()=>$('photoFile').click();
 $('photoFile').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f||!S.pcode)return;
   const msg=$('photoMsg');msg.textContent='사진 줄이는 중…';$('photoBtn').disabled=true;
   let d;try{d=await squash(f)}catch(err){msg.textContent='이 사진은 못 읽었음. 다른 사진으로 해 줘. ('+String(err&&(err.name||err.message)||'').slice(0,40)+')';$('photoBtn').disabled=false;return}
   try{await Promise.race([putPhoto(S.pcode,d),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),12000))]);
-    msg.textContent=`올라감! (${Math.round(d.length*3/4/1024)}KB) 1~3위 안이면 단상에 바로 걸림.`;showPhotoBox(S.prid||S.pcode)}
+    msg.textContent=`올라감! (${Math.round(d.length*3/4/1024)}KB) 1~3위 안이면 단상에 바로 걸림.`;showPhotoBox(S.prid||S.pcode);if(!S.solo)send({t:'photo'})}
   catch(err){const c=String(err&&(err.code||err.message)||'');msg.textContent=(/permission|denied/i.test(c)?'서버가 사진을 막았음.':/timeout/.test(c)?'사진 올리다 끊겼음. 잠깐 뒤에 다시.':'사진 저장 실패.')+' ('+c.slice(0,60)+')'}
   $('photoBtn').disabled=false};
-$('photoDel').onclick=async()=>{if(!S.pcode)return;try{await putPhoto(S.pcode,null);$('photoMsg').textContent='사진 내렸음.';showPhotoBox(S.prid||S.pcode)}catch(e){}};
+$('photoDel').onclick=async()=>{if(!S.pcode)return;try{await putPhoto(S.pcode,null);$('photoMsg').textContent='사진 내렸음.';showPhotoBox(S.prid||S.pcode);if(!S.solo)send({t:'photo'})}catch(e){}};
 $('podium').addEventListener('click',e=>{const g=e.target.closest('.pph');if(!g)return;let top=[];try{top=JSON.parse($('podium').dataset.top||'[]')}catch(err){}
   const t=top[+g.dataset.k];const p=t&&PHOTOS[t.key];if(!p)return;
   $('photoTitle').textContent=`${+g.dataset.k+1}위 · ${t.pair}`;$('photoBig').src=p.img;$('photoSheet').dataset.key=t.key;$('photoSheet').dataset.ts=p.ts;

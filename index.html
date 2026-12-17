@@ -929,7 +929,7 @@ function onEv(ev){switch(ev.t){
   case 'tie':if(G)applyTie(ev.i,ev.r);break;
   case 'pick':if(G)applyPick(ev.i);break;
   case 'drop':if(G)applyDrop(ev);break;
-  case 'pos':if(G&&!myRud()){G.rud.dx=ev.x;G.rud.dy=ev.y;G.rud.face=!!ev.f}break;
+  case 'pos':if(G&&!myRud()){const q=G.rud;q.dx=ev.x;q.dy=ev.y;q.vx=ev.vx||0;q.vy=ev.vy||0;q.pt=performance.now();q.face=!!ev.f}break;
   case 'say':if(G){say(ev.role,ev.txt);if(ev.role==='elf'&&HURRY.includes(ev.txt)){BGM.sfx('hurry');G.shake=.6}}break;
   case 'ranked':if(ev.r&&typeof ev.r==='object')applyServer(ev.r);break;
   case 'again':backToLobby();break;
@@ -1078,7 +1078,7 @@ if(/^#r-[A-Za-z]{4}$/.test(location.hash))$('joincode').value=location.hash.slic
 function buildScene(){
   $('gsvg').innerHTML=`<image id="bgImg" width="1000" height="1250"/>
   <line id="bDash" x1="240" y1="380" x2="1000" y2="380" stroke="#8a9096" stroke-width="30" stroke-dasharray="6 30" opacity=".45"/>
-  <g id="gText"></g><g id="gElf"></g><g id="gDyn"></g><path id="gArrow" d="M-13 0 L13 0 L0 17 Z" fill="#c8423b" stroke="#2d2a26" stroke-width="3" stroke-linejoin="round" style="display:none"/><g id="gRud"></g><g id="gTop"></g>`;
+  <g id="gText"></g><g id="gElf"></g><g id="gBelt"></g><g id="gPile"></g><g id="gDyn"></g><path id="gArrow" d="M-13 0 L13 0 L0 17 Z" fill="#c8423b" stroke="#2d2a26" stroke-width="3" stroke-linejoin="round" style="display:none"/><g id="gRud"></g><g id="gTop"></g>`;
 }
 function setBg(houses,map){
   const el=$('bgImg'),u=url(1000,1250,bgD(houses,map),1);el.setAttribute('href',u);bake(u,1000,1250).then(n=>{if(el.getAttribute('href')===u)el.setAttribute('href',n)});
@@ -1122,7 +1122,7 @@ function beltStep(dt){
   for(const it of G.belt)if(it.st==='out'){it.x+=980*dt;if(it.x>=500){it.done=1;if(!G.gone.has(it.i))G.pile.push({i:it.i,p:it.p,r:it.r,y:321,at:G.clock})}}
   G.belt=G.belt.filter(b=>!b.done);
   G.pile.forEach((it,k)=>{const ty=607-k*50;if(it.y<ty)it.y=Math.min(ty,it.y+1300*dt)});
-  G.dash=(G.dash-dt*140)%36;$('bDash').setAttribute('stroke-dashoffset',G.dash.toFixed(1));
+  G.dash=(G.dash-dt*140)%36;if((G.df=(G.df||0)+1)%3===0)$('bDash').setAttribute('stroke-dashoffset',G.dash.toFixed(1));
 }
 const K={l:0,r:0,u:0,d:0};
 const RUD_OFF=42,BX0=160,BX1=860,BY0=520,BY1=1228,clampN=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -1134,24 +1134,26 @@ function rudStep(dt,running){
     if(!vx&&!vy&&G.tgt){const dx=G.tgt.x-r.x,dy=G.tgt.y-r.y,d=Math.hypot(dx,dy);if(d>6){vx=dx/d;vy=dy/d}else G.tgt=null}
     if((r.x<=BX0&&vx<0)||(r.x>=BX1&&vx>0))vx=0;
     if((r.y<=BY0&&vy<0)||(r.y>=BY1&&vy>0))vy=0;
-    const m=Math.hypot(vx,vy);
+    const m=Math.hypot(vx,vy),ox=r.x,oy=r.y;
     if(m){const st=Math.min(SPD*(G.clock<G.boostUntil?1.5:1)*dt,G.tgt&&!K.l&&!K.r&&!K.u&&!K.d?Math.hypot(G.tgt.x-r.x,G.tgt.y-r.y):1e9);
       r.x=clampN(r.x+vx/m*st,BX0,BX1);r.y=clampN(r.y+vy/m*st,BY0,BY1);if(Math.abs(vx)>.2)r.face=vx<0}
     else if(G.tgt)G.tgt=null;
-    r.moving=!!m;
+    r.moving=!!m;r.vx=dt>0?(r.x-ox)/dt:0;r.vy=dt>0?(r.y-oy)/dt:0;
     if(!r.carry&&G.pile.length&&G.clock-G.pile[G.pile.length-1].at>.2&&Math.hypot(r.x-500,r.y-660)<120)send({t:'pick',i:G.pile[G.pile.length-1].i});
     if(r.carry&&Math.hypot(r.x-95,r.y-650)<170){if(G.rib[r.carry.i]!==G.map[r.carry.p])send({t:'drop',i:r.carry.i,k:4});else if(G.clock-(G.tm||-9)>2.5){G.tm=G.clock;say('rudolph','맞게 묶인 선물이야!')}}
     else if(r.carry)for(let k=0;k<4;k++)if(Math.hypot(r.x-(HX[k]+36),r.y-1200)<90){send({t:'drop',i:r.carry.i,k});break}
-    const now=performance.now();if(!S.solo&&now-G.lastPos>110&&(Math.abs(r.x-(G.sx||0))+Math.abs(r.y-(G.sy||0))>1.5||r.face!==G.sf)){G.lastPos=now;G.sx=r.x;G.sy=r.y;G.sf=r.face;Net.pos({t:'pos',x:Math.round(r.x),y:Math.round(r.y),f:r.face?1:0,from:S.uid})}
-  }else{const px=r.x,py=r.y,k=Math.min(1,dt*12);r.x+=(r.dx-r.x)*k;r.y+=(r.dy-r.y)*k;r.moving=Math.hypot(r.x-px,r.y-py)>dt*60}
+    const now=performance.now();if(!S.solo&&now-G.lastPos>110&&(Math.abs(r.x-(G.sx||0))+Math.abs(r.y-(G.sy||0))>1.5||r.face!==G.sf)){G.lastPos=now;G.sx=r.x;G.sy=r.y;G.sf=r.face;Net.pos({t:'pos',x:Math.round(r.x),y:Math.round(r.y),f:r.face?1:0,vx:Math.round(m?r.vx:0),vy:Math.round(m?r.vy:0),from:S.uid})}
+  }else{const px=r.x,py=r.y,k=Math.min(1,dt*12),el=Math.min(.22,(performance.now()-(r.pt||0))/1000),tx=clampN(r.dx+(r.vx||0)*el,BX0,BX1),ty=clampN(r.dy+(r.vy||0)*el,BY0,BY1);r.x+=(tx-r.x)*k;r.y+=(ty-r.y)*k;r.moving=Math.hypot(r.x-px,r.y-py)>dt*60}
 }
 function drawDyn(){
-  let s='';
-  for(const it of G.belt)s+=gift(it.p,it.r,it.x,321);
+  let s='',sb='',sp='';
+  for(const it of G.belt)sb+=gift(it.p,it.r,it.x,321);
   const w=G.belt.find(b=>b.st==='wait');
   {const ar=$('gArrow');if(w&&myElf()&&!G.over){ar.setAttribute('transform',`translate(${w.x.toFixed(1)} ${(268+Math.sin(G.clock*7)*5).toFixed(1)})`);ar.style.display=''}else ar.style.display='none'}
-  for(const it of G.pile)s+=gift(it.p,it.r,500,it.y);
+  for(const it of G.pile)sp+=gift(it.p,it.r,500,it.y);
   if(G.tgt&&myRud()&&!G.over)s+=`<g opacity=".75"><circle cx="${f1(G.tgt.x)}" cy="${f1(G.tgt.y-RUD_OFF)}" r="20" fill="none" stroke="${RIB[0].c}" stroke-width="5" stroke-dasharray="8 7"/><circle cx="${f1(G.tgt.x)}" cy="${f1(G.tgt.y-RUD_OFF)}" r="5" fill="${RIB[0].c}"/></g>`;
+  if(drawDyn.b1!==sb){drawDyn.b1=sb;$('gBelt').innerHTML=sb}
+  if(drawDyn.p1!==sp){drawDyn.p1=sp;$('gPile').innerHTML=sp}
   if(drawDyn.a!==s){drawDyn.a=s;$('gDyn').innerHTML=s}
   let t='';const r=G.rud;
   if(r.carry)t+=gift(r.carry.p,r.carry.r,r.x+(rudRig.flip?-1:1)*8,r.y-62+rudRig.bobY,70,52);
@@ -1468,6 +1470,7 @@ tickClock();setInterval(tickClock,1000);
     setTimeout(()=>{const b=$('boot');b.classList.add('out');setTimeout(()=>b.remove(),500)},Math.max(250,700-(performance.now()-t0)))};
   const font=(document.fonts&&document.fonts.load)?document.fonts.load('20px "MinGyeong"','선물공장').catch(()=>{}):Promise.resolve();
   Promise.all([font,FB.init().catch(()=>{}).finally(()=>loadHome())]).then(finish,finish);setTimeout(finish,8000)}
+  setTimeout(()=>{try{const ch=[...new Set(document.documentElement.textContent.match(/[\u0021-\u007e\u00b7\u2026\u2018-\u201d\u2190-\u2193\u3131-\u318e\uac00-\ud7a3]/g)||[])].join('');if(document.fonts&&document.fonts.load)document.fonts.load('20px "MinGyeong"',ch).catch(()=>{})}catch(e){}},2500);
 ['loadFill','bootFill'].forEach(id=>{const i=$(id);if(i)new MutationObserver(()=>i.parentNode.style.setProperty('--w',i.style.width||'0%')).observe(i,{attributes:true,attributeFilter:['style']})});
 const logErr=e=>{try{const a=S.errs=S.errs||[],m=String(e&&(e.message||e)).slice(0,60);if(a[a.length-1]!==m&&a.length<20)a.push(m)}catch(_){}};
 addEventListener('error',e=>logErr(e.error||e.message));addEventListener('unhandledrejection',e=>logErr(e.reason));

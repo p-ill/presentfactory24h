@@ -1203,7 +1203,7 @@ async function submitRound(entry,tries){
 }
 function applyServer(r){if(!r||!S.last)return;S.last.key=r.rid;
   if(typeof r.score==='number'){const lc=S.last.score|0,bad=r.score<lc;$('resScore').textContent=(bad?lc:r.score)+'개';
-    $('resPairName').textContent=`${S.last.pair} · 실수로 날린 시간 ${S.last.pen}초`+(bad?` · 서버 집계 ${r.score}개와 달라서 내 화면 기준으로 표시`:'')+errNote();
+    $('resPairName').textContent=`${S.last.pair} · 실수로 날린 시간 ${S.last.pen}초`+(bad?` · 서버 집계 ${r.score}개와 달라서 내 화면 기준으로 표시`:'')+(typeof r.best==='number'?` · 서버 최고 ${r.best}개${r.isBest?' (경신!)':''}`:'')+errNote();
     try{localStorage.setItem('xmas-lastrun',JSON.stringify({pair:S.last.pair,local:lc,server:r.score,ts:Date.now()}))}catch(e){}}
   const nw=$('resNew');nw.hidden=!r.isBest;nw.textContent=r.first?'첫 기록!':'기록 경신!';
   applyCode(r.pcode,r.best,r.rid);liveRank();

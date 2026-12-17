@@ -928,7 +928,7 @@ function setPcode(code,name,best,rid){S.pcode=code||null;S.pbest=code?best:0;S.p
   if(typeof updateStart==='function')updateStart()}
 function applyCode(code,best,rid){setPcode(code,S.pair,best,rid);$('resCodeV').textContent=code;$('resCode').hidden=false;showPhotoBox(S.prid);$('photoMsg').textContent='사진 첨부는 선택(무료). 1~3위에 들면 단상 위에 우리 사진이 걸림. 부적절한 사진은 신고되면 내려감.';
   try{localStorage.setItem('xmas-mine',JSON.stringify({code,rid:S.prid,pair:S.pair}))}catch(e){}}
-function function prefillPcode(){if(S.pcode)return;$('pcode').value=''}
+function prefillPcode(){if(S.pcode)return;$('pcode').value=''}
 async function fetchPair(code){try{if(FB.db){const r=await FB.call('lookupPair',{pcode:code});return r&&r.found?{pair:r.pair,score:r.best,rid:r.rid}:null}const v=localPairs()[code];return v?{...v,rid:code}:null}catch(e){return null}}
 $('pcodeGo').onclick=async()=>{
   if(S.pcode){setPcode(null);if(!S.solo)send({t:'pair',name:S.pair,pcode:null});return}

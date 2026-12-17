@@ -346,7 +346,7 @@ button:focus-visible,input:focus-visible{outline:3px dashed var(--blue);outline-
 @media all{.rcard svg{width:130px}}
 #game .hud>div{white-space:nowrap}#game #tBox{min-width:0}#game #tBox b{font-size:40px}#game #tBox small{font-size:14px}#game .hud{padding-right:100px;gap:8px}
 #home .app{padding-bottom:96px}#home .mycard{margin-top:auto}#home .hint{margin-bottom:auto;min-height:1.5em}
-#ctlRud{display:none!important}.boost{position:absolute;right:2%;top:35.5%;z-index:4;pointer-events:none;font:400 clamp(16px,3.8vw,24px) "MinGyeong";background:#ffb43a;color:var(--ink);border:2.5px solid var(--ink);border-radius:999px;padding:3px 14px;white-space:nowrap;animation:huff .5s ease-in-out infinite}
+.boost{position:absolute;right:2%;top:35.5%;z-index:4;pointer-events:none;font:400 clamp(16px,3.8vw,24px) "MinGyeong";background:#ffb43a;color:var(--ink);border:2.5px solid var(--ink);border-radius:999px;padding:3px 14px;white-space:nowrap;animation:huff .5s ease-in-out infinite}
 .photoprev{display:block;width:84px;height:84px;object-fit:cover;margin:8px auto 2px;background:#fff;border:5px solid #fff;outline:2.5px solid var(--ink);transform:rotate(-2deg)}
 .bootbar i,.loadbar i{border-radius:999px}
 #solo.btn{justify-self:center;margin-top:22px;font-size:14px;padding:2px 12px;background:transparent;box-shadow:none;opacity:.7}
@@ -473,7 +473,6 @@ button:focus-visible,input:focus-visible{outline:3px dashed var(--blue);outline-
 <aside class="side">
 <div><p class="pairline" id="pairline"></p><p class="gclock" id="gclock"></p><p class="roleline" id="roleline"></p></div>
 <div class="ctl" id="ctlElf"><p class="hand">끈 고르기 <small style="font:13px 'MinGyeong';color:var(--soft)">빨간 화살표 선물에 묶임</small></p><div class="ribs" id="ribs"></div></div>
-<div class="ctl" id="ctlRud"><p class="hand">루돌프 이동</p><p class="tiphint" id="rudHint">마을을 톡! 치면 그쪽으로 달려감. 꾹 누른 채 끌면 졸졸 따라옴.</p></div>
 <div class="ctl" id="chatBox"><p class="hand">말 걸기</p><div class="quick" id="quick"></div><form class="chatf" id="chatf"><input type="text" id="chatIn" maxlength="20" placeholder="20자까지"><button class="btn small">보내기</button></form></div>
 </aside>
 </div>
@@ -1077,7 +1076,7 @@ if(/^#r-[A-Za-z]{4}$/.test(location.hash))$('joincode').value=location.hash.slic
 function buildScene(){
   $('gsvg').innerHTML=`<image id="bgImg" width="1000" height="1250"/>
   <line id="bDash" x1="240" y1="380" x2="1000" y2="380" stroke="#8a9096" stroke-width="30" stroke-dasharray="6 30" opacity=".45"/>
-  <g id="gText"></g><g id="gElf"></g><g id="gDyn"></g><g id="gRud"></g><g id="gTop"></g>`;
+  <g id="gText"></g><g id="gElf"></g><g id="gDyn"></g><path id="gArrow" d="M-13 0 L13 0 L0 17 Z" fill="#c8423b" stroke="#2d2a26" stroke-width="3" stroke-linejoin="round" style="display:none"/><g id="gRud"></g><g id="gTop"></g>`;
 }
 function setBg(houses,map){
   const el=$('bgImg'),u=url(1000,1250,bgD(houses,map),1);el.setAttribute('href',u);bake(u,1000,1250).then(n=>{if(el.getAttribute('href')===u)el.setAttribute('href',n)});
@@ -1096,10 +1095,9 @@ function startGame(seed,t0){
   setBg(G.houses,G.map);S.errs=[];
   const ec=charOf('elf')||DEF.elf,rc=charOf('rudolph')||DEF.rudolph;
   homePair.set(ec,rc);elfRig.set(ec,'elf');rudRig.set(rc,'rudolph');elfRig.place(125,430,.8);
-  $('ctlElf').hidden=!myElf();$('ctlRud').hidden=!myRud();$('chatBox').hidden=S.solo;
+  $('ctlElf').hidden=!myElf();$('chatBox').hidden=S.solo;
   $('pairline').textContent=S.pair;
   $('roleline').textContent=S.solo?(isPC()?'혼자 연습: 숫자키 1~4로 끈, 마을 클릭이나 방향키로 루돌프':'혼자 연습: 끈 버튼 누르고, 마을 톡 쳐서 루돌프 이동'):`나는 ${RN[S.role]}!`;
-  $('rudHint').textContent=isPC()?'마을을 클릭하면 그쪽으로 달려감. 누른 채로 드래그해도 따라옴. 방향키·WASD도 됨.':'마을을 톡! 치면 그쪽으로 달려감. 화면을 누른 채로 드래그하면 졸졸 따라옴.';
   Object.keys(K).forEach(k=>K[k]=0);
   show('game');
 }
@@ -1119,7 +1117,7 @@ function beltStep(dt){
   const pend=G.belt.filter(b=>b.st!=='out');
   while(pend.length<2){const it={i:G.next,p:pOf(G.next),x:250,st:'in',r:null};G.next++;G.belt.push(it);pend.push(it)}
   pend.sort((a,b)=>a.i-b.i).forEach((it,k)=>{const tx=k?318:420;it.x=it.x<tx?Math.min(tx,it.x+760*dt):Math.max(tx,it.x-760*dt);it.st=(!k&&Math.abs(it.x-tx)<1)?'wait':'in'});
-  for(const it of G.belt)if(it.st==='out'){it.x+=980*dt;if(it.x>=900){it.done=1;if(!G.gone.has(it.i))G.pile.push({i:it.i,p:it.p,r:it.r,y:321})}}
+  for(const it of G.belt)if(it.st==='out'){it.x+=980*dt;if(it.x>=500){it.done=1;if(!G.gone.has(it.i))G.pile.push({i:it.i,p:it.p,r:it.r,y:321,at:G.clock})}}
   G.belt=G.belt.filter(b=>!b.done);
   G.pile.forEach((it,k)=>{const ty=607-k*50;if(it.y<ty)it.y=Math.min(ty,it.y+1300*dt)});
   G.dash=(G.dash-dt*140)%36;$('bDash').setAttribute('stroke-dashoffset',G.dash.toFixed(1));
@@ -1139,20 +1137,20 @@ function rudStep(dt,running){
       r.x=clampN(r.x+vx/m*st,BX0,BX1);r.y=clampN(r.y+vy/m*st,BY0,BY1);if(Math.abs(vx)>.2)r.face=vx<0}
     else if(G.tgt)G.tgt=null;
     r.moving=!!m;
-    if(!r.carry&&G.pile.length&&Math.hypot(r.x-500,r.y-660)<120)send({t:'pick',i:G.pile[G.pile.length-1].i});
-    if(r.carry&&G.rib[r.carry.i]!==G.map[r.carry.p]&&Math.hypot(r.x-95,r.y-660)<100)send({t:'drop',i:r.carry.i,k:4});
+    if(!r.carry&&G.pile.length&&G.clock-G.pile[G.pile.length-1].at>.2&&Math.hypot(r.x-500,r.y-660)<120)send({t:'pick',i:G.pile[G.pile.length-1].i});
+    if(r.carry&&Math.hypot(r.x-95,r.y-650)<170){if(G.rib[r.carry.i]!==G.map[r.carry.p])send({t:'drop',i:r.carry.i,k:4});else if(G.clock-(G.tm||-9)>2.5){G.tm=G.clock;say('rudolph','맞게 묶인 선물이야!')}}
     else if(r.carry)for(let k=0;k<4;k++)if(Math.hypot(r.x-(HX[k]+36),r.y-1200)<90){send({t:'drop',i:r.carry.i,k});break}
     const now=performance.now();if(!S.solo&&now-G.lastPos>110&&(Math.abs(r.x-(G.sx||0))+Math.abs(r.y-(G.sy||0))>1.5||r.face!==G.sf)){G.lastPos=now;G.sx=r.x;G.sy=r.y;G.sf=r.face;Net.pos({t:'pos',x:Math.round(r.x),y:Math.round(r.y),f:r.face?1:0,from:S.uid})}
   }else{const px=r.x,py=r.y,k=Math.min(1,dt*12);r.x+=(r.dx-r.x)*k;r.y+=(r.dy-r.y)*k;r.moving=Math.hypot(r.x-px,r.y-py)>dt*60}
 }
 function drawDyn(){
   let s='';
-  for(const it of G.belt)if(!(it.st==='out'&&it.x>500))s+=gift(it.p,it.r,it.x,321);
+  for(const it of G.belt)s+=gift(it.p,it.r,it.x,321);
   const w=G.belt.find(b=>b.st==='wait');
-  if(w&&myElf()&&!G.over){const yy=268+Math.sin(G.clock*7)*5;s+=`<path d="M${w.x-13} ${yy} L${w.x+13} ${yy} L${w.x} ${yy+17} Z" fill="#c8423b" stroke="${D}" stroke-width="3" stroke-linejoin="round"/>`}
+  {const ar=$('gArrow');if(w&&myElf()&&!G.over){ar.setAttribute('transform',`translate(${w.x.toFixed(1)} ${(268+Math.sin(G.clock*7)*5).toFixed(1)})`);ar.style.display=''}else ar.style.display='none'}
   for(const it of G.pile)s+=gift(it.p,it.r,500,it.y);
   if(G.tgt&&myRud()&&!G.over)s+=`<g opacity=".75"><circle cx="${f1(G.tgt.x)}" cy="${f1(G.tgt.y-RUD_OFF)}" r="20" fill="none" stroke="${RIB[0].c}" stroke-width="5" stroke-dasharray="8 7"/><circle cx="${f1(G.tgt.x)}" cy="${f1(G.tgt.y-RUD_OFF)}" r="5" fill="${RIB[0].c}"/></g>`;
-  $('gDyn').innerHTML=s;
+  if(drawDyn.a!==s){drawDyn.a=s;$('gDyn').innerHTML=s}
   let t='';const r=G.rud;
   if(r.carry)t+=gift(r.carry.p,r.carry.r,r.x+(rudRig.flip?-1:1)*8,r.y-62+rudRig.bobY,70,52);
   for(const role of ['elf','rudolph']){const b=G.bub[role];if(!b||G.clock>b.until)continue;
@@ -1161,7 +1159,7 @@ function drawDyn(){
   for(const f of G.floats){const a=Math.max(0,1-f.t/1.4),yy=f.y-f.t*70;
     if(f.puff)t+=[[-30,0],[0,-14],[30,0]].map(([dx,dy])=>`<circle cx="${f.x+dx}" cy="${f.y+60+dy-f.t*30}" r="${16+f.t*20}" fill="#9aa1a6" opacity="${(a*.5).toFixed(2)}"/>`).join('');
     t+=`<text x="${f.x}" y="${yy.toFixed(0)}" text-anchor="middle" class="st" font-size="34" style="fill:${f.col};paint-order:stroke;stroke:#fff;stroke-width:9px" opacity="${a.toFixed(2)}">${esc(f.txt)}</text>`}
-  $('gTop').innerHTML=t;
+  if(drawDyn.b!==t){drawDyn.b=t;$('gTop').innerHTML=t}
 }
 function gameUpdate(dt){
   G.clock+=dt;if(G.shake>0)G.shake-=dt;$('gsvg').classList.toggle('shake',G.shake>0);
@@ -1174,10 +1172,10 @@ function gameUpdate(dt){
   let rem=DUR-Math.max(0,-pre)/1000-G.pen;
   if(rem<=0&&!G.over&&pre<=0){G.over=true;rem=0;cnt.hidden=false;cnt.textContent='끝!';setTimeout(endGame,1400)}
   rem=Math.max(0,rem);const sec=Math.ceil(rem);BGM.fast=running&&sec<=10;
-  $('timer').textContent=`${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;$('tBox').classList.toggle('warn',sec<=10);$('game').classList.toggle('urgent',running&&sec<=10);
-  $('score').textContent=G.score;$('boost').hidden=!(running&&G.clock<G.boostUntil);if(!$('boost').hidden)$('boost').textContent='⚡ 부스터! '+Math.ceil(G.boostUntil-G.clock)+'초';
+  {const tt=`${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;if($('timer').textContent!==tt)$('timer').textContent=tt}$('tBox').classList.toggle('warn',sec<=10);$('game').classList.toggle('urgent',running&&sec<=10);
+  if($('score').textContent!==String(G.score))$('score').textContent=G.score;{const on=running&&G.clock<G.boostUntil;$('boost').hidden=!on;if(on){const bt='부스터! '+Math.ceil(G.boostUntil-G.clock)+'초';if($('boost').textContent!==bt)$('boost').textContent=bt}}
   beltStep(running?dt:0);rudStep(dt,running);
-  $('hurry').hidden=!(myElf()&&running&&G.pile.length+G.belt.filter(b=>b.st==='out').length>=PILE_MAX);
+  {const hh=!(myElf()&&running&&G.pile.length+G.belt.filter(b=>b.st==='out').length>=PILE_MAX);if($('hurry').hidden!==hh)$('hurry').hidden=hh}
   G.floats.forEach(f=>f.t+=dt);G.floats=G.floats.filter(f=>f.t<1.4);
   const r=G.rud;rudRig.moving=r.moving;rudRig.carry=!!r.carry;rudRig.flip=!r.face;rudRig.place(r.x,r.y,.9);
   drawDyn();

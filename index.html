@@ -162,6 +162,23 @@ html:has(#game.on),html:has(#game.on) body{overscroll-behavior:none}
 @media all{.howgrid{grid-template-columns:minmax(0,1fr)}.howcard{position:static}}
 #howto .sheet{background:repeating-linear-gradient(#fffdf7 0 31px,rgba(150,190,220,.16) 31px 33px);background-attachment:local;padding-left:clamp(30px,5vw,64px)}
 #howto .sheet::before{content:"";position:absolute;top:0;bottom:0;left:clamp(18px,3.4vw,44px);width:2px;background:#f2a3a3}
+
+#howto .sheet,#guide .sheet{background:repeating-linear-gradient(#fffdf7 0 31px,rgba(150,190,220,.16) 31px 33px);background-attachment:local;padding-left:clamp(30px,5vw,64px)}
+#guide .sheet::before{content:"";position:absolute;top:0;bottom:0;left:clamp(18px,3.4vw,44px);width:2px;background:#f2a3a3}
+#guideTitle{position:relative;background:#fffdf7;display:inline-block;padding-right:8px;max-width:calc(100% - 80px);word-break:keep-all}
+@media(max-width:520px){#guideTitle{font-size:24px}}
+.guidepic{margin:10px 0 14px;background:#fff;border:3px solid var(--ink);border-radius:18px 6px 22px 8px;overflow:hidden}
+.guidepic svg{display:block;width:100%;height:auto}
+.guidetxt{margin:0 0 6px;font-size:21px;line-height:1.75;background:#fffdf7;padding:2px 6px 2px 0}
+.guidetxt b{background:linear-gradient(transparent 55%,#ffe27a 55%)}
+.howtabs{display:flex;gap:8px;margin:6px 0 10px;flex-wrap:wrap}
+.howtabs button{font:400 19px "MinGyeong";padding:6px 14px;background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:14px 8px 16px 8px;cursor:pointer}
+.howtabs button[aria-selected=true]{background:var(--red);color:#fff}
+@keyframes drip{0%{transform:translateY(-4px);opacity:0}25%{opacity:1}100%{transform:translateY(22px);opacity:0}}
+@keyframes huff{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.gsw{animation:drip 1.4s ease-in infinite;transform-box:fill-box;transform-origin:center}
+.gbob{animation:huff .7s ease-in-out infinite;transform-box:fill-box}
+@media(prefers-reduced-motion:reduce){.gsw,.gbob{animation:none}}
 .memo-sub{margin:-2px 0 4px;color:var(--soft);font-size:15px}
 .doodles{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:18px;pointer-events:none}
 .doodles img{display:block;height:auto}
@@ -334,7 +351,7 @@ button:focus-visible,input:focus-visible{outline:3px dashed var(--blue);outline-
 </div>
 <div id="home" class="screen on">
 <div class="app">
-<div class="apptop"><button class="btn small memo" id="howBtn">요정 메모</button></div>
+<div class="apptop"><button class="btn small memo" id="howBtn">게임 방법</button></div>
 <h1 class="logo neon" aria-label="선물공장24시"><span class="n1" aria-hidden="true">선물공장</span><span class="n2" aria-hidden="true">24시</span></h1>
 <div class="podium"><svg id="podium" viewBox="0 0 600 440" role="img" aria-label="배달 랭킹 1, 2, 3위 시상대"></svg></div>
 <section class="mycard">
@@ -381,7 +398,7 @@ button:focus-visible,input:focus-visible{outline:3px dashed var(--blue);outline-
 <!-- LOBBY -->
 <div id="lobby" class="screen">
 <div class="band"><div class="wrap">
-<div class="topbar"><button class="btn small" id="lbBack">나가기</button><div class="code" id="codeBox">방 코드 <b id="lbCode"></b><button class="btn small" id="cpy">복사</button></div><span class="status" id="lbStatus" aria-live="polite"></span><button class="btn small memo" id="howBtn2">요정 메모 (게임 방법)</button></div>
+<div class="topbar"><button class="btn small" id="lbBack">나가기</button><div class="code" id="codeBox">방 코드 <b id="lbCode"></b><button class="btn small" id="cpy">복사</button></div><span class="status" id="lbStatus" aria-live="polite"></span><button class="btn small memo" id="howBtn2">필독!</button></div>
 <p class="netline" id="netStatus" aria-live="polite"></p>
 <div id="rolePickWrap"><h2>누구 할래?</h2><p class="lede">먼저 고른 사람이 임자.</p><div class="rolepick" id="rolePick"></div></div>
 <div id="custom" class="main">
@@ -463,7 +480,16 @@ button:focus-visible,input:focus-visible{outline:3px dashed var(--blue);outline-
 <div class="modal" id="howto" hidden role="dialog" aria-modal="true" aria-labelledby="howTitle">
 <div class="sheet"><button class="btn small x" id="howClose">닫기</button>
 <h2 id="howTitle">요정의 야근 메모</h2><p class="memo-sub" id="howDev"></p>
+<div class="howtabs" id="howTabs" role="tablist"></div>
 <div class="howgrid"><div class="demo" id="demo"></div><div class="howcard"><div class="hownum" id="howNum"></div><div id="howBody" aria-live="polite"></div><p class="sign">— 산타 요정 씀</p><div class="hownav"><button class="btn small" id="howPrev">이전</button><button class="btn small" id="howNext">다음</button></div></div></div></div>
+</div>
+<div class="modal" id="guide" hidden role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+<div class="sheet"><button class="btn small x" id="guideClose">닫기</button>
+<h2 id="guideTitle">요정의 야근 메모</h2><p class="memo-sub">게임 방법</p>
+<div class="guidepic"><svg id="guideSvg" viewBox="0 0 1000 540" role="img" aria-label="산타 요정은 땀을 뻘뻘 흘리며 선물을 포장하고, 루돌프는 땀을 뻘뻘 흘리며 선물을 배달하러 나가는 그림"></svg></div>
+<p class="guidetxt">배달은 <b>협동전!</b><br>산타 요정과 루돌프가 한 조가 되어, 선물을 포장하고 배달을 나가야 함.<br>어느 조가 가장 배달을 열심히 했는지 지켜볼 것!</p>
+<p class="sign">— 산타 요정 씀</p>
+<div class="hownav"><span></span><button class="btn small go" id="guideOk">알겠음</button></div></div>
 </div>
 <div class="clock" id="clock" aria-live="off" title="서버 시각 (한국 시간)"><span id="clockT">--.-- --:--:--</span></div>
 <button class="mute" id="mute" aria-pressed="false" aria-label="배경음악">♪ 켜짐</button>
@@ -1126,13 +1152,14 @@ $('chatf').onsubmit=e=>{e.preventDefault();const v=$('chatIn').value.trim();if(v
 
 /* ---------- how to play: a real game screen with numbered notes ---------- */
 const HOW=[
-{x:300,y:40,ring:[612,110,370,84],t:'포장지·끈 짝꿍표',b:'<p>선물마다 묶을 끈 색이 정해져 있음.</p>'},
-{x:478,y:250,ring:[420,318,54,44],t:'빨간 화살표 선물',b:'<p>내가(요정) 지금 묶어야 하는 선물.</p><p>포장지 무늬와 맞는 끈 색 찾기.</p>'},
-{pc:[1050,200,[1225,280,185,90]],mo:[560,1290,[765,1345,235,58]],t:'끈 버튼',b:{pc:'<p>끈 고르는 버튼. 키보드 숫자 <b>1~4</b>로 누르는 게 훨씬 빠름.</p><p>빨리 묶을수록 선물이 빠르게 쌓임.<br>손 빠른 게 장땡.</p>',mo:'<p>끈 고르는 버튼. 손가락으로 톡.</p><p>빨리 묶을수록 선물이 빠르게 쌓임.<br>손 빠른 게 장땡.</p>'}},
-{x:960,y:470,ring:[880,560,70,110],t:'선물 더미',b:'<p>내가 묶은 선물 쌓이는 곳. <b>5개 꽉 차면</b> 나는 손 놓고 기다려야 함.<br>(산타한테 빨리 오라고 재촉할 것!)</p><p>산타가 썰매 끌고 가까이 오면 맨 위 선물이 <b>하나씩</b> 알아서 실림.</p>'},
-{x:800,y:770,ring:[700,880,120,90],t:'썰매에 실린 선물',b:{pc:'<p>산타는 이 선물의 <b>끈 색만</b> 보면 됨. 포장지는 신경 안 써도 됨.</p><p>이동: 마을 아무 데나 <b>클릭</b>하면 그쪽으로 달려감. <b>방향키</b>나 <b>WASD</b>도 됨.</p>',mo:'<p>산타는 이 선물의 <b>끈 색만</b> 보면 됨. 포장지는 신경 안 써도 됨.</p><p>이동: 마을 아무 데나 <b>톡</b> 치면 그쪽으로 달려감. 손가락을 <b>꾹 누른 채 끌면</b> 졸졸 따라옴.</p>'}},
-{x:300,y:960,ring:[375,1110,120,140],t:'끈 색 = 지붕 색',b:'<div class="key"><b>산타는 어디로?</b><br>끈 색이랑 <b>지붕 색이 같은 집</b> 문 앞까지 가면 배달 끝.</div><p>지붕 색 다르면 실패. 내가 끈 잘못 묶었으면 어느 집 가도 실패 (미안). 집 순서도 판마다 섞임.</p>'},
-{pc:[1050,20,[1225,70,185,60]],mo:[40,1290,[260,1345,240,58]],t:'남은 시간이랑 배달 수',b:'<p>한 판에 <b>90초</b>. 배달 실패할 때마다 <b>3초</b>씩 깎임.</p><p>배달 개수 = <b>배달 랭킹</b> 점수. 동점이면 먼저 세운 기록이 위.</p>'}];
+{r:'elf',x:300,y:40,ring:[612,110,370,84],t:'포장지·끈 짝꿍표',b:'<p>선물마다 묶을 끈 색이 정해져 있음.</p>'},
+{r:'elf',x:478,y:250,ring:[420,318,54,44],t:'빨간 화살표 선물',b:'<p>내가(요정) 지금 묶어야 하는 선물.</p><p>포장지 무늬와 맞는 끈 색 찾기.</p>'},
+{r:'elf',pc:[1050,200,[1225,280,185,90]],mo:[560,1290,[765,1345,235,58]],t:'끈 버튼',b:{pc:'<p>끈 고르는 버튼. 키보드 숫자 <b>1~4</b>로 누르는 게 훨씬 빠름.</p><p>빨리 묶을수록 선물이 빠르게 쌓임.<br>손 빠른 게 장땡.</p>',mo:'<p>끈 고르는 버튼. 손가락으로 톡.</p><p>빨리 묶을수록 선물이 빠르게 쌓임.<br>손 빠른 게 장땡.</p>'}},
+{r:'elf',x:960,y:470,ring:[880,560,70,110],t:'선물 더미',b:'<p>내가 묶은 선물 쌓이는 곳. <b>5개 꽉 차면</b> 나는 손 놓고 기다려야 함.<br>(루돌프한테 빨리 오라고 재촉할 것!)</p><p>루돌프가 썰매 끌고 가까이 오면 맨 위 선물이 <b>하나씩</b> 알아서 실림.</p>'},
+{r:'rudolph',x:960,y:470,ring:[880,560,70,110],t:'선물 더미',b:'<p>산타 요정이 만들어놓은 선물이 쌓이는 곳. <b>5개 꽉 차면</b> 산타 요정은 손 놓고 기다려야 함.<br>(재촉당하기 전에 빨리 처리할 것!)</p><p>썰매 끌고 가까이 가면 맨 위 선물이 <b>하나씩</b> 알아서 실림.</p>'},
+{r:'rudolph',x:800,y:770,ring:[700,880,120,90],t:'썰매에 실린 선물',b:{pc:'<p>루돌프는 이 선물의 <b>끈 색만</b> 보면 됨. 포장지는 신경 안 써도 됨.</p><p>이동: 마을 아무 데나 <b>클릭</b>하면 그쪽으로 달려감. <b>방향키</b>나 <b>WASD</b>도 됨.</p>',mo:'<p>루돌프는 이 선물의 <b>끈 색만</b> 보면 됨. 포장지는 신경 안 써도 됨.</p><p>이동: 마을 아무 데나 <b>톡</b> 치면 그쪽으로 달려감. 손가락을 <b>꾹 누른 채 끌면</b> 졸졸 따라옴.</p>'}},
+{r:'rudolph',x:300,y:960,ring:[375,1110,120,140],t:'끈 색 = 지붕 색',b:'<div class="key"><b>루돌프는 어디로?</b><br>끈 색이랑 <b>지붕 색이 같은 집</b> 문 앞까지 가면 배달 끝.</div><p>지붕 색 다르면 실패. 내가 끈 잘못 묶었으면 어느 집 가도 실패 (미안). 집 순서도 판마다 섞임.</p>'},
+{r:'rudolph',pc:[1050,20,[1225,70,185,60]],mo:[40,1290,[260,1345,240,58]],t:'남은 시간이랑 배달 수',b:'<p>한 판에 <b>90초</b>. 배달 실패할 때마다 <b>3초</b>씩 깎임.</p><p>배달 개수 = <b>배달 랭킹</b> 점수. 동점이면 먼저 세운 기록이 위.</p>'}];
 const isPC=()=>!matchMedia('(pointer:coarse)').matches&&innerWidth>820;
 const hv=h=>{const m=isPC()?'pc':'mo';const pos=h[m]?{x:h[m][0],y:h[m][1],ring:h[m][2]}:h;return {x:pos.x,y:pos.y,ring:pos.ring,t:h.t,b:typeof h.b==='string'?h.b:h.b[m]}};
 let howI=0;const DEMO={};
@@ -1150,7 +1177,7 @@ function demoBase(){
   if(isPC()){
     s+=`<g font-family="MinGyeong" fill="${CK}"><rect x="1040" y="20" width="170" height="100" rx="16" fill="#fff" stroke="${CK}" stroke-width="4"/><text x="1058" y="50" font-size="24">남은 시간</text><text x="1058" y="104" font-size="54">1:12</text><rect x="1230" y="20" width="170" height="100" rx="16" fill="#fff" stroke="${CK}" stroke-width="4"/><text x="1248" y="50" font-size="24">배달</text><text x="1248" y="104" font-size="54">7</text>
     <rect x="1040" y="190" width="360" height="180" rx="18" fill="#fff" stroke="${CK}" stroke-width="4"/><text x="1060" y="226" font-size="26">끈 고르기</text>
-    <rect x="1040" y="400" width="360" height="200" rx="18" fill="#fff" stroke="${CK}" stroke-width="4"/><text x="1060" y="436" font-size="26">산타 이동</text>
+    <rect x="1040" y="400" width="360" height="200" rx="18" fill="#fff" stroke="${CK}" stroke-width="4"/><text x="1060" y="436" font-size="26">루돌프 이동</text>
     <text x="1060" y="490" font-size="24">마을 클릭 → 그쪽으로 달려감</text><text x="1060" y="540" font-size="24">방향키 · W A S D 도 됨</text></g>`;
     s+=RIB.map((r,i)=>`<g transform="translate(${1052+i*86},240)"><rect width="78" height="114" rx="14" fill="#fff" stroke="${CK}" stroke-width="3.5"/><image href="${BOWS[i]}" x="8" y="10" width="62" height="38"/><text x="39" y="76" text-anchor="middle" font-family="MinGyeong" font-size="24" fill="${CK}">${r.n}</text><rect x="25" y="84" width="28" height="24" rx="5" fill="#fff3b8" stroke="${CK}" stroke-width="2.5"/><text x="39" y="103" text-anchor="middle" font-family="MinGyeong" font-size="20" fill="${CK}">${i+1}</text></g>`).join('');
     return s}
@@ -1158,26 +1185,82 @@ function demoBase(){
   s+=`<g font-family="MinGyeong" fill="${CK}"><rect x="30" y="1295" width="210" height="100" rx="16" fill="#fff" stroke="${CK}" stroke-width="4"/><text x="50" y="1325" font-size="26">남은 시간</text><text x="50" y="1382" font-size="58">1:12</text><rect x="260" y="1295" width="210" height="100" rx="16" fill="#fff" stroke="${CK}" stroke-width="4"/><text x="280" y="1325" font-size="26">배달</text><text x="280" y="1382" font-size="58">7</text></g>`;
   s+=RIB.map((r,i)=>`<g transform="translate(${540+i*112},1295)"><rect width="100" height="100" rx="16" fill="#fff" stroke="${CK}" stroke-width="4"/><image href="${BOWS[i]}" x="14" y="10" width="72" height="44"/><text x="50" y="86" text-anchor="middle" font-family="MinGyeong" font-size="28" fill="${CK}">${r.n}</text></g>`).join('');
   return s}
+let howRole='elf';
+const howList=()=>HOW.filter(h=>h.r===howRole).map(hv);
 function renderHow(){
   const pc=isPC(),mode=pc?'pc':'mo';if(!DEMO[mode])DEMO[mode]=demoBase();
-  const h=hv(HOW[howI]),[cx,cy,rx,ry]=h.ring;
-  $('howDev').textContent=pc?'PC 버전 설명 · 키보드로 하는 법':'모바일 버전 설명';
-  const marks=HOW.map(hv).map((m,i)=>`<g class="mk" data-how="${i}"><circle cx="${m.x}" cy="${m.y}" r="30" fill="${i===howI?RIB[0].c:'#fff'}" stroke="${CK}" stroke-width="4"/><text x="${m.x}" y="${m.y+12}" text-anchor="middle" font-family="MinGyeong" font-size="36" fill="${i===howI?'#fff':CK}">${i+1}</text></g>`).join('');
+  const L=howList();if(howI>=L.length)howI=0;const h=L[howI],[cx,cy,rx,ry]=h.ring;
+  $('howDev').textContent=(pc?'PC 버전 설명 · 키보드로 하는 법':'모바일 버전 설명')+' · '+RN[howRole]+'용';
+  $('howTabs').innerHTML=['elf','rudolph'].map(k=>`<button type="button" role="tab" data-hrole="${k}" aria-selected="${k===howRole}">${RN[k]}</button>`).join('');
+  const marks=L.map((m,i)=>`<g class="mk" data-how="${i}"><circle cx="${m.x}" cy="${m.y}" r="30" fill="${i===howI?RIB[0].c:'#fff'}" stroke="${CK}" stroke-width="4"/><text x="${m.x}" y="${m.y+12}" text-anchor="middle" font-family="MinGyeong" font-size="36" fill="${i===howI?'#fff':CK}">${i+1}</text></g>`).join('');
   $('demo').innerHTML=`<svg viewBox="${pc?'0 0 1420 1250':'0 0 1000 1420'}" role="img" aria-label="게임 화면 설명 그림">${DEMO[mode]}<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="rgba(255,212,0,.18)" stroke="${RIB[0].c}" stroke-width="6" stroke-dasharray="14 10"/>${marks}</svg>`;
-  $('howNum').innerHTML=HOW.map(hv).map((m,i)=>`<button data-how="${i}" aria-pressed="${i===howI}" aria-label="${i+1}번 ${m.t}">${i+1}</button>`).join('');
+  $('howNum').innerHTML=L.map((m,i)=>`<button data-how="${i}" aria-pressed="${i===howI}" aria-label="${i+1}번 ${m.t}">${i+1}</button>`).join('');
   $('howBody').innerHTML=`<h3>${howI+1}. ${h.t}</h3>${h.b}`;
-  $('howPrev').disabled=howI===0;$('howNext').textContent=howI===HOW.length-1?'처음부터':'다음';
+  $('howPrev').disabled=howI===0;$('howNext').textContent=howI===L.length-1?'처음부터':'다음';
 }
-$('howto').addEventListener('click',e=>{const b=e.target.closest('[data-how]');if(b){howI=+b.dataset.how;renderHow()}});
+$('howto').addEventListener('click',e=>{const t=e.target.closest('[data-hrole]');if(t){howRole=t.dataset.hrole;howI=0;renderHow();return}const b=e.target.closest('[data-how]');if(b){howI=+b.dataset.how;renderHow()}});
 $('howPrev').onclick=()=>{if(howI>0){howI--;renderHow()}};
-$('howNext').onclick=()=>{howI=(howI+1)%HOW.length;renderHow()};
+$('howNext').onclick=()=>{howI=(howI+1)%howList().length;renderHow()};
 let howFrom=null;
-function openHow(btn){howFrom=btn;howI=0;renderHow();addDoodles();$('howto').hidden=false;$('howClose').focus()}
-$('howBtn').onclick=()=>openHow($('howBtn'));
-$('howBtn2').onclick=()=>openHow($('howBtn2'));
-$('howClose').onclick=()=>{$('howto').hidden=true;(howFrom||$('howBtn')).focus()};
+function openHow(btn,role){howFrom=btn;howRole=role==='rudolph'?'rudolph':'elf';howI=0;renderHow();addDoodles();$('howto').hidden=false;$('howClose').focus()}
+$('howBtn2').onclick=()=>openHow($('howBtn2'),curRole());
+$('howClose').onclick=()=>{$('howto').hidden=true;(howFrom||$('howBtn2')).focus()};
 $('howto').onclick=e=>{if(e.target.id==='howto')$('howto').hidden=true};
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('howto').hidden)$('howto').hidden=true});
+
+/* ---------- home: one-page "how to play" with the elf and Rudolph sweating it out ---------- */
+let GUIDE_BG=null,GUIDE_TB=null;
+function guideScene(){
+  if(!GUIDE_BG){
+    RS=63;let b='';
+    b+=fill(rect(0,0,1000,540),'#d8eeff',{gap:11,w:9,base:1});
+    [[90,60],[330,40],[560,70],[760,36],[930,90],[470,30]].forEach(([x,y],i)=>b+=i%2?star(x,y,13,'#ffd400'):dot(x,y,5,'#ffffff'));
+    b+=shp([[0,404],[180,392],[420,402],[700,390],[1000,398],[1000,540],[0,540]],'#fbfeff',CK,4,{gap:12,w:7,base:1});
+    b+=shp([[800,296],[970,296],[970,430],[800,430]],'#ffe58a',CK,4);
+    b+=shp([[780,300],[885,206],[990,300]],'#ff3b2f',CK,4);
+    b+=shp([[930,224],[956,224],[956,262],[930,250]],'#c0392b',CK,4);
+    b+=shp([[858,350],[912,350],[912,430],[858,430]],'#b9774a',CK,4);
+    b+=shp([[814,324],[848,324],[848,358],[814,358]],'#9fdcff',CK,3);
+    b+=shp([[925,324],[959,324],[959,358],[925,358]],'#9fdcff',CK,3);
+    b+=dot(902,392,4);
+    GUIDE_BG=url(1000,540,b,1.5);
+    RS=64;let t='';
+    t+=shp([[34,368],[378,368],[378,398],[34,398]],'#e0a45f',CK,4);
+    t+=shp([[56,398],[84,398],[84,516],[56,516]],'#c98a47',CK,4);
+    t+=shp([[328,398],[356,398],[356,516],[328,516]],'#c98a47',CK,4);
+    t+=shp([[96,408],[316,408],[316,452],[96,452]],'#fff3b8',CK,3,{gap:7,w:5,base:1});
+    GUIDE_TB=url(1000,540,t,1.5);
+  }
+  const W='font-family="MinGyeong" fill="'+CK+'"';
+  const drop=(x,y,k,dl)=>`<g transform="translate(${x},${y}) scale(${k})"><path class="gsw" style="animation-delay:${dl}s" d="M0 -22 C12 -4 16 8 0 16 C-16 8 -12 -4 0 -22Z" fill="#7fd0ff" stroke="${CK}" stroke-width="4" stroke-linejoin="round"/></g>`;
+  const bub=(x,y,w,txt,tx,ty)=>`<g><path d="M${x+14} ${y} H${x+w-14} Q${x+w} ${y} ${x+w} ${y+14} V${y+58} Q${x+w} ${y+72} ${x+w-14} ${y+72} H${x+w*.55} L${tx} ${ty} L${x+w*.38} ${y+72} H${x+14} Q${x} ${y+72} ${x} ${y+58} V${y+14} Q${x} ${y} ${x+14} ${y}Z" fill="#fff" stroke="${CK}" stroke-width="4" stroke-linejoin="round"/><text x="${x+w/2}" y="${y+50}" text-anchor="middle" ${W} font-size="44">${txt}</text></g>`;
+  let o=`<image href="${GUIDE_BG}" width="1000" height="540"/>`;
+  /* pile waiting for Rudolph */
+  o+=gift(1,null,404,440,64,48)+gift(3,null,456,440,64,48)+gift(0,2,430,396,64,48);
+  /* elf behind the wrapping table */
+  o+=spr('elf',196,446,1.36);
+  o+=`<image href="${GUIDE_TB}" width="1000" height="540"/>`;
+  o+=`<text x="206" y="441" text-anchor="middle" ${W} font-size="34">야근 3일째</text>`;
+  o+=gift(2,1,132,362,74,56)+gift(1,null,262,362,74,56);
+  /* ribbon roll + tape */
+  o+=`<g transform="translate(330,352)"><circle r="20" fill="#ff3b2f" stroke="${CK}" stroke-width="4"/><circle r="7" fill="#fff" stroke="${CK}" stroke-width="3"/></g>`;
+  o+=`<path d="M318 366 C300 380 290 372 276 380" fill="none" stroke="#ff3b2f" stroke-width="6" stroke-linecap="round"/>`;
+  /* Rudolph with the sled, loaded, rushing to the house */
+  o+=`<g class="gbob">${spr('rudolph',640,478,.98,true)}${gift(0,2,640-92*.98,478-108*.98,62,47)}</g>`;
+  o+=`<g stroke="${CK}" stroke-width="5" stroke-linecap="round" fill="none"><path d="M486 410 H520"/><path d="M476 436 H520"/><path d="M490 462 H524"/></g>`;
+  o+=`<path d="M780 470 C830 480 850 466 880 446" fill="none" stroke="${CK}" stroke-width="5" stroke-dasharray="4 14" stroke-linecap="round"/>`;
+  /* sweat */
+  o+=drop(122,176,1,0)+drop(272,160,.85,.5)+drop(100,226,.7,.9)+drop(292,214,.7,1.1);
+  o+=drop(716,318,1,.2)+drop(768,336,.8,.7)+drop(690,346,.7,1.1);
+  /* talk */
+  o+=bub(36,22,300,'으아아 바빠!',170,122);
+  o+=bub(430,24,340,'헉헉 배달 간다!',722,288);
+  return o}
+function openGuide(btn){howFrom=btn;$('guideSvg').innerHTML=guideScene();$('guide').hidden=false;$('guideOk').focus()}
+const closeGuide=()=>{$('guide').hidden=true;$('howBtn').focus()};
+$('howBtn').onclick=()=>openGuide($('howBtn'));
+$('guideClose').onclick=closeGuide;$('guideOk').onclick=closeGuide;
+$('guide').onclick=e=>{if(e.target.id==='guide')$('guide').hidden=true};
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('howto').hidden)$('howto').hidden=true;if(!$('guide').hidden)$('guide').hidden=true}});
 /* wobbly handwritten headings */
 document.querySelectorAll('.wob').forEach(h=>{let i=0;const R=mulberry(41);h.innerHTML=h.innerHTML.split(/(<br>)/).map(part=>part==='<br>'?part:[...part].map(ch=>ch===' '?' ':`<span style="transform:translate(0,${((R()-.5)*8).toFixed(1)}px) rotate(${((R()-.5)*10).toFixed(1)}deg)">${ch}</span>`).join('')).join('')});
 
@@ -1291,7 +1374,7 @@ tickClock();setInterval(tickClock,1000);
   Promise.all([font,FB.init().catch(()=>{}).finally(()=>loadHome())]).then(finish,finish);setTimeout(finish,8000)}
 }
 /* ---------- pencil outlines: every box gets a wobbly, slightly overshooting pencil line ---------- */
-const PEN_SEL='.btn,.scene,.stage,.scenebox,.panel,.ctl,.hud>div,.rank li,.rcard,.role,.quick button,input[type=text],.tag,.sheet,.mycard,.myrow,.ranklive li:not(.gap),.loadcard,.loadbar,.loadpic svg,.rescard,.code b,.key,.demo,.mute,.hownum button,#shotImg';
+const PEN_SEL='.btn,.scene,.stage,.scenebox,.panel,.ctl,.hud>div,.rank li,.rcard,.role,.quick button,input[type=text],.tag,.sheet,.mycard,.myrow,.ranklive li:not(.gap),.loadcard,.loadbar,.loadpic svg,.rescard,.code b,.key,.demo,.mute,.hownum button,.guidepic,.howtabs button,#shotImg';
 const PEN=new WeakMap();let penN=0;
 const penRO=new ResizeObserver(es=>{for(const e of es)penDraw(e.target)});
 function penAdd(el){if(PEN.has(el))return;PEN.set(el,{s:(++penN*48271)%2147483647});el.classList.add('pen');penRO.observe(el)}

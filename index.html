@@ -358,6 +358,8 @@ button:focus-visible,input:focus-visible{outline:3px dashed var(--blue);outline-
 .guidetxt,.howcard,.tiphint,.hint,.lede,.roleline,.pairline,.netline,.sheet p,.sheet li,.ctl p,.mycard small,.rescard p,.rescard li{word-break:keep-all;overflow-wrap:anywhere}
 .myrow,.ranklive li{word-break:keep-all;overflow-wrap:anywhere}.myrow{text-wrap:balance}
 .photowarn{color:var(--red);font-size:13px;margin-top:4px}
+.thanks{margin:10px 2px 0;text-align:right;font-size:11px;line-height:1.35;color:var(--soft);opacity:.8}
+.maker{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 2px);z-index:30;pointer-events:none;font:10px/1 "MinGyeong",system-ui,sans-serif;color:#fff;opacity:.55;text-shadow:0 0 3px rgba(45,42,38,.8)}
 </style>
 </head>
 <body>
@@ -511,8 +513,10 @@ button:focus-visible,input:focus-visible{outline:3px dashed var(--blue);outline-
 <button class="btn give" id="donateRes">요정 야근비 후원하기</button>
 </div>
 <div class="scene resscene"><svg id="resPair" viewBox="0 0 600 290" role="img" aria-label="배달을 마친 페어"></svg></div>
+<p class="thanks">thx to @abt_bllur<br>thx to BBIBBO</p>
 </div>
 </div>
+<div class="maker" aria-hidden="true">@avera9__e</div>
 
 
 <div class="modal" id="howto" hidden role="dialog" aria-modal="true" aria-labelledby="howTitle">

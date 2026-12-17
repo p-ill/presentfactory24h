@@ -907,8 +907,8 @@ async function liveRank(){
     const me=el.querySelector('.me');if(me)el.scrollTop=me.offsetTop-el.clientHeight/2+me.clientHeight/2};
   if(liveOff){liveOff();liveOff=null}
   if(FB.db){const q=FB.db.ref('xmas/ranking').orderByChild('score').limitToLast(300);
-    const h=q.on('value',snap=>{const a=snapList(snap);draw(a.sort((x,y)=>y.score-x.score||x.ts-y.ts))},e=>FB.denied(e));
-    liveOff=()=>q.off('value',h)}
+    let stop=false;const pull=async()=>{if(stop)return;try{const snap=await q.once('value');if(!stop)draw(snapList(snap).sort((x,y)=>y.score-x.score||x.ts-y.ts))}catch(e){FB.denied(e)}};
+    pull();const iv=setInterval(pull,6000);liveOff=()=>{stop=true;clearInterval(iv)}}
   else draw(await fullList());
 }
 const openSheet=id=>{$(id).hidden=false;const c=$(id).querySelector('.x');if(c)c.focus()};
@@ -975,9 +975,9 @@ function renderCustom(){
   $('myTabs').innerHTML=S.solo?tab('elf')+tab('rudolph'):tab(role)+`<button class="btn small" id="reRole">역할 다시 고르기</button>`;
   if(document.activeElement!==$('cname'))$('cname').value=c.name;
   c.parts=c.parts||defParts(role);c.colors=c.colors||defColors(role);
-  $('partRows').innerHTML=PARTS[role].map(k=>`<div class="row partrow"><div class="lab">${k.n}${k.color?' <small>색 바꾸기 가능</small>':''}</div>
+  const phtml=PARTS[role].map(k=>`<div class="row partrow"><div class="lab">${k.n}${k.color?' <small>색 바꾸기 가능</small>':''}</div>
     <div class="opts">${k.opts.map(o=>`<button class="opt" data-part="${k.k}" data-v="${o.id}" aria-pressed="${(c.parts[k.k]||k.opts[0].id)===o.id}" aria-label="${k.n} ${o.n}">${o.line?`<span class="th">${o.fill?`<img src="${o.fill}" alt="">`:''}<img src="${o.line}" alt=""></span>`:'<span class="th none">✕</span>'}<span>${o.n}</span></button>`).join('')}</div>
-    ${k.color&&(k.opts.find(o=>o.id===(c.parts[k.k]||k.opts[0].id))||{}).fill?`<label class="colorpick">색 <input type="color" data-color="${k.k}" value="${okHex(c.colors[k.k])?c.colors[k.k]:(k.def||'#b07a52')}"></label>`:''}</div>`).join('');
+    ${k.color&&(k.opts.find(o=>o.id===(c.parts[k.k]||k.opts[0].id))||{}).fill?`<label class="colorpick">색 <input type="color" data-color="${k.k}" value="${okHex(c.colors[k.k])?c.colors[k.k]:(k.def||'#b07a52')}"></label>`:''}</div>`).join('');const psig=phtml.replace(/value="#[0-9a-f]{6}"/gi,'');if(renderCustom.sig!==psig){renderCustom.sig=psig;$('partRows').innerHTML=phtml}
 }
 function onCharReady(){if(S.screen==='lobby')updatePairs()}
 function updatePairs(){lobbyPair.set(charOf('elf'),charOf('rudolph'));updateStart()}
@@ -1142,7 +1142,7 @@ function rudStep(dt,running){
     if(!r.carry&&G.pile.length&&Math.hypot(r.x-500,r.y-660)<120)send({t:'pick',i:G.pile[G.pile.length-1].i});
     if(r.carry&&G.rib[r.carry.i]!==G.map[r.carry.p]&&Math.hypot(r.x-95,r.y-660)<100)send({t:'drop',i:r.carry.i,k:4});
     else if(r.carry)for(let k=0;k<4;k++)if(Math.hypot(r.x-(HX[k]+36),r.y-1200)<90){send({t:'drop',i:r.carry.i,k});break}
-    const now=performance.now();if(!S.solo&&now-G.lastPos>70){G.lastPos=now;Net.pos({t:'pos',x:Math.round(r.x),y:Math.round(r.y),f:r.face?1:0,from:S.uid})}
+    const now=performance.now();if(!S.solo&&now-G.lastPos>110&&(Math.abs(r.x-(G.sx||0))+Math.abs(r.y-(G.sy||0))>1.5||r.face!==G.sf)){G.lastPos=now;G.sx=r.x;G.sy=r.y;G.sf=r.face;Net.pos({t:'pos',x:Math.round(r.x),y:Math.round(r.y),f:r.face?1:0,from:S.uid})}
   }else{const px=r.x,py=r.y,k=Math.min(1,dt*12);r.x+=(r.dx-r.x)*k;r.y+=(r.dy-r.y)*k;r.moving=Math.hypot(r.x-px,r.y-py)>dt*60}
 }
 function drawDyn(){

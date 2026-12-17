@@ -357,6 +357,7 @@ button:focus-visible,input:focus-visible{outline:3px dashed var(--blue);outline-
 .bootbar{background:repeating-linear-gradient(-45deg,#e4574a 0 10px,#fff 10px 20px) 0 0/var(--w,8%) 100% no-repeat,#fffaf0}
 .guidetxt,.howcard,.tiphint,.hint,.lede,.roleline,.pairline,.netline,.sheet p,.sheet li,.ctl p,.mycard small,.rescard p,.rescard li{word-break:keep-all;overflow-wrap:anywhere}
 .myrow,.ranklive li{word-break:keep-all;overflow-wrap:anywhere}.myrow{text-wrap:balance}
+.photowarn{color:var(--red);font-size:13px;margin-top:4px}
 </style>
 </head>
 <body>
@@ -499,6 +500,7 @@ button:focus-visible,input:focus-visible{outline:3px dashed var(--blue);outline-
 <div class="photorow"><button class="btn ghost" id="photoBtn">단상에 페어 사진 올리기</button><button class="btn small" id="photoDel" hidden>사진 내리기</button></div>
 <img id="photoPrev" class="photoprev" alt="올린 페어 사진" hidden><input type="file" id="photoFile" accept="image/*" hidden>
 <p class="hint" id="photoMsg">사진 첨부는 선택(무료). 1~3위에 들면 단상 위에 우리 사진이 걸림. 부적절한 사진은 신고되면 내려감.</p>
+<p class="hint photowarn">* 타인에게 불쾌감을 줄 수 있는 사진을 게시하지 말아주세요. 법적 조치가 진행될 수 있습니다.</p>
 </div>
 <p class="pcodeline" id="resCode" hidden>페어 코드: <b id="resCodeV"></b> <button class="btn small" id="resCodeCopy">복사</button><small>→ 나중에라도 기록을 올리고 싶다면, 이 코드를 붙여넣으면 됨!</small></p>
 <ol class="ranklive" id="rankLive"></ol>

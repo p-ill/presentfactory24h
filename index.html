@@ -858,7 +858,7 @@ const Rank={k:'xmas-rank-v1',
 async function loadRank(){return loadHome()}
 /* ---------- rankings: podium, my row, full list, live list on the result screen ---------- */
 async function fullList(n=300){try{const a=FB.db?snapList(await FB.db.ref('xmas/ranking').orderByChild('score').limitToLast(n).once('value')):localList();return a.sort((x,y)=>y.score-x.score||x.ts-y.ts)}catch(e){return []}}
-const rowHTML=(e,k,me)=>`<li class="${me?'me ':''}${k<3?'top'+(k+1):''}"><span class="no">${k+1}</span><span class="nm"><b>${esc(e.pair)}${e.ex?' <span class="ex">예시</span>':''}</b><small>요정 ${esc(e.elf)} · 산타 ${esc(e.rud)}</small></span><span class="sc">${Number(e.score)||0}개</span></li>`;
+const rowHTML=(e,k,me)=>`<li class="${me?'me ':''}${k<3?'top'+(k+1):''}"><span class="no">${k+1}</span><span class="nm"><b>${esc(e.pair)}${e.ex?' <span class="ex">예시</span>':''}</b><small>요정 ${esc(e.elf)} · 루돌프 ${esc(e.rud)}</small></span><span class="sc">${Number(e.score)||0}개</span></li>`;
 let PODBG=null;
 function podiumBg(){RS=33;let s='';
   s+=fill([[0,360],[600,352],[600,440],[0,440]],'#cfe6f5',{gap:8,w:5,base:.35})+ln([[0,358],[600,352]],CK,4);
